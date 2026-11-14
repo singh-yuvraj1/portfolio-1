@@ -59,8 +59,8 @@ export const MorphInflatingQuote = ({ onComplete }) => {
     <div key={replayKey} className="relative w-full max-w-3xl mx-auto flex flex-col items-center">
       {/* Morph Inflating Balloon Typography Block */}
       <blockquote
-        className="morph-inflating-quote select-none text-[clamp(24px,3.8vw,44px)] font-black leading-[1.3] tracking-tight text-center flex flex-wrap justify-center items-center gap-y-2 font-algerian"
-        style={{ fontFamily: "'Algerian', 'Cinzel Decorative', 'Cinzel', serif", letterSpacing: '0.04em' }}
+        className="morph-inflating-quote select-none text-[clamp(26px,4vw,46px)] font-bold leading-[1.35] tracking-normal text-center flex flex-wrap justify-center items-center gap-y-2"
+        style={{ fontFamily: "Georgia, 'Times New Roman', serif", letterSpacing: '0.01em' }}
       >
         {QUOTE_WORDS.map((item, wordIdx) => {
           const chars = item.word.split('');

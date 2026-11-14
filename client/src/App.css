@@ -298,7 +298,15 @@ a:focus-visible {
 
 .morph-inflating-quote,
 .morph-inflating-quote * {
-  font-family: 'Algerian', 'Cinzel Decorative', 'Cinzel', serif !important;
+  font-family: Georgia, 'Times New Roman', serif !important;
+}
+
+.preloader-content {
+  will-change: transform, opacity, filter;
+}
+
+.preloader-screen {
+  will-change: transform;
 }
 
 .morph-inflating-char {

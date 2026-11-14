@@ -91,48 +91,72 @@ function App() {
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
 
-      // Smooth entrance for badge
+      // 1. Subtle entrance for manifesto badge
       tl.fromTo(
         '.preloader-badge',
-        { opacity: 0, y: -10 },
-        { opacity: 1, y: 0, duration: 0.8, ease: 'power2.out', delay: 0.2 }
+        { opacity: 0, y: -12, filter: 'blur(6px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: 'power2.out', delay: 0.15 }
       )
-      // Author attribution enters right as the balloon inflation wave finishes
+      // 2. Author attribution enters smoothly as quote finishes inflating
       .fromTo(
         '.preloader-author',
-        { opacity: 0, y: 16, filter: 'blur(8px)' },
-        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.9, ease: 'power2.out' },
-        '+=1.8'
+        { opacity: 0, y: 14, filter: 'blur(8px)' },
+        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.85, ease: 'power2.out' },
+        2.2
       )
+      // 3. Progress bar fills steadily over 4.4 seconds
       .fromTo(
         '.preloader-progress',
         { scaleX: 0 },
         { scaleX: 1, duration: 4.4, ease: 'power1.inOut' },
-        0.3
+        0.2
       )
-      // Gentle text outro dissolve before curtain slides away
-      .to(['.preloader-badge', '.morph-inflating-quote', '.preloader-author', '.preloader-progress-track'], {
+      // 4. Ultra-smooth text outro: dissolves text, quote, author & badge into golden blur
+      .to('.preloader-content', {
         opacity: 0,
-        y: -16,
-        filter: 'blur(8px)',
-        duration: 0.8,
-        ease: 'power2.inOut',
-        delay: 0.4
-      });
+        y: -24,
+        filter: 'blur(14px)',
+        duration: 1.1,
+        ease: 'power2.inOut'
+      }, 4.6)
+      // 5. Preloader curtain glides upward seamlessly as text dissolve completes
+      .to('.preloader-screen', {
+        yPercent: -100,
+        duration: 1.15,
+        ease: 'power4.inOut',
+        onStart: () => {
+          setIsLoaded(true);
+          document.body.style.overflow = '';
+        }
+      }, '-=0.25');
     });
 
-    // Stays visible for ~5.4 seconds then triggers the smooth curtain transition
-    const timer = setTimeout(() => {
-      setIsLoaded(true);
-      document.body.style.overflow = ''; // Unlock scroll
-    }, 5400);
-
     return () => {
-      clearTimeout(timer);
       document.body.style.overflow = '';
       ctx.revert();
     };
   }, []);
+
+  const handleSkipPreloader = () => {
+    gsap.killTweensOf(['.preloader-content', '.preloader-screen']);
+    gsap.to('.preloader-content', {
+      opacity: 0,
+      y: -24,
+      filter: 'blur(12px)',
+      duration: 0.45,
+      ease: 'power2.inOut'
+    });
+    gsap.to('.preloader-screen', {
+      yPercent: -100,
+      duration: 0.75,
+      ease: 'power3.inOut',
+      delay: 0.08,
+      onStart: () => {
+        setIsLoaded(true);
+        document.body.style.overflow = '';
+      }
+    });
+  };
 
   // Glitter effect
   useEffect(() => {
