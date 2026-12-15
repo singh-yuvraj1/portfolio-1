@@ -44,19 +44,19 @@ export const INTERNSHIP_CERTIFICATE = {
 export const REWARDS_FLIP_CARD = {
   front: {
     id: 'reward-front',
-    title: 'GeeksforGeeks Campus Kit & Swags',
-    category: 'Welcome Swag Kit',
-    description: 'Official GFG Campus Mantri welcome kit with T-shirt, laptop bag, notebooks, and badges.',
-    image: null, // e.g. '/rewards/gfg-swag-kit.jpg' or import swagImg from '../assets/swag.jpg'
+    title: 'GeeksforGeeks Campus Mantri Completion Certificate',
+    category: 'Official Tenure Completion',
+    description: '6 months Campus Mantri tenure representing RIMT University Gobindgarh (ID: yuvrajsinqavr).',
+    image: '/certifiacte_pics/GFG_completion.jpeg',
     accent: '#2F8D46',
     faceName: 'Side A • Front Face',
     tag: 'SLOT 01 / FRONT'
   },
   back: {
     id: 'reward-back',
-    title: 'Tenure Goodies & Organizer Merchandise',
-    category: 'Tenure Rewards',
-    description: 'Special community recognition rewards, premium drinkware, exclusive swag packs, and achievement tokens.',
+    title: 'GeeksforGeeks Campus Kit & Tenure Goodies',
+    category: 'Swags & Tenure Rewards',
+    description: 'Official GFG Campus Mantri welcome kit, community recognition rewards, and exclusive merchandise.',
     image: null, // e.g. '/rewards/gfg-goodies.jpg' or import goodiesImg from '../assets/goodies.jpg'
     accent: '#E5C37A',
     faceName: 'Side B • Back Face',
@@ -419,29 +419,29 @@ export const ExperienceSection = ({ sectionRef }) => {
           </div>
 
           {/* Single Centered 3D Flip Card Container */}
-          <div className="max-w-2xl mx-auto py-2">
+          <div className="max-w-xl mx-auto py-2">
             <div className="perspective-1200 w-full">
               <div
                 onClick={handleManualFlip}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
-                className="relative w-full aspect-[16/11] sm:aspect-[16/10] cursor-pointer flip-card-inner group"
+                className="relative w-full aspect-[1/1] sm:aspect-[7/6] cursor-pointer flip-card-inner group"
                 style={{
                   transform: getContainerTransform()
                 }}
               >
-                {/* ---------------- FRONT FACE (Side A: Campus Kit) ---------------- */}
+                {/* ---------------- FRONT FACE (Side A: Campus Kit / Certificate) ---------------- */}
                 <div className="absolute inset-0 w-full h-full rounded-2xl border border-[rgba(200,164,92,0.3)] bg-[rgba(14,17,23,0.92)] shadow-[0_20px_50px_rgba(0,0,0,0.6)] backdrop-blur-xl flex flex-col justify-between overflow-hidden backface-hidden transition-all group-hover:border-[#2F8D46] group-hover:shadow-[0_25px_60px_rgba(47,141,70,0.15)]">
                   {/* Photo Canvas or Placeholder */}
-                  <div className="relative w-full h-[70%] bg-[#0B0C0F] overflow-hidden flex items-center justify-center">
+                  <div className="relative w-full flex-1 min-h-0 bg-[#0B0C0F] overflow-hidden flex items-center justify-center">
                     {REWARDS_FLIP_CARD.front.image ? (
                       <>
                         <img
                           src={REWARDS_FLIP_CARD.front.image}
                           alt={REWARDS_FLIP_CARD.front.title}
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0E1117] via-transparent to-transparent opacity-80" />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E1117]/20 via-transparent to-transparent" />
                       </>
                     ) : (
                       <div className="text-center flex flex-col items-center justify-center p-4">
@@ -503,7 +503,7 @@ export const ExperienceSection = ({ sectionRef }) => {
                   style={{ transform: getBackFaceTransform() }}
                 >
                   {/* Photo Canvas or Placeholder */}
-                  <div className="relative w-full h-[70%] bg-[#0B0C0F] overflow-hidden flex items-center justify-center">
+                  <div className="relative w-full flex-1 min-h-0 bg-[#0B0C0F] overflow-hidden flex items-center justify-center">
                     {REWARDS_FLIP_CARD.back.image ? (
                       <>
                         <img

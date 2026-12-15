@@ -27,7 +27,9 @@ import ProjectsSection from './components/ProjectsSection';
 import ExperienceSection from './components/ExperienceSection';
 import ContactSection from './components/ContactSection';
 import AnimatedHeading from './components/ui/AnimatedHeading';
-import MorphInflatingQuote from './components/ui/MorphInflatingQuote';
+import ElasticStretchText from './components/ui/ElasticStretchText';
+import WovenClothQuote from './components/ui/WovenClothQuote';
+import TemporalLoomIntro from './components/ui/TemporalLoomIntro';
 import LiquidGlassNavbar from './components/ui/LiquidGlassNavbar';
 import AnimatedCursor from './components/ui/AnimatedCursor';
 import VoiceAIAgent from './components/ui/VoiceAIAgent';
@@ -41,6 +43,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 function App() {
   const [copied, setCopied] = useState(false);
+  const [introStage, setIntroStage] = useState('loom'); // 'loom' (7.5s) -> 'quote' (5.8s) -> 'portfolio'
+  const [loomExiting, setLoomExiting] = useState(false);
+  const [loomResetCount, setLoomResetCount] = useState(0);
   const [isLoaded, setIsLoaded] = useState(false);
   const heroRef = useRef(null);
   const workRef = useRef(null);
@@ -84,58 +89,93 @@ function App() {
     };
   }, []);
 
-  // Preloader logic — cinematic inflating quote displayed with smooth exit transition
+  const skipLoomTimerRef = useRef(null);
+
+  // Stage 1: Temporal Loom 3D intro (at least 7 seconds before transitioning to Quote)
   useEffect(() => {
-    document.body.style.overflow = 'hidden'; // Lock scroll during loading
+    if (introStage !== 'loom') return;
+    document.body.style.overflow = 'hidden';
+    setLoomExiting(false);
+
+    const fadeTimer = setTimeout(() => {
+      setLoomExiting(true);
+    }, 6600);
+
+    const nextStageTimer = setTimeout(() => {
+      setIntroStage('quote');
+    }, 7500);
+
+    return () => {
+      clearTimeout(fadeTimer);
+      clearTimeout(nextStageTimer);
+      if (skipLoomTimerRef.current) {
+        clearTimeout(skipLoomTimerRef.current);
+        skipLoomTimerRef.current = null;
+      }
+    };
+  }, [introStage, loomResetCount]);
+
+  const handleReplayLoom = () => {
+    setLoomResetCount((c) => c + 1);
+  };
+
+  const handleSkipLoom = () => {
+    if (skipLoomTimerRef.current) return;
+    setLoomExiting(true);
+    skipLoomTimerRef.current = setTimeout(() => {
+      skipLoomTimerRef.current = null;
+      setIntroStage('quote');
+    }, 450);
+  };
+
+  // Stage 2: 3D Woven Cloth Quote Screen (at least 5 seconds before revealing Portfolio)
+  useEffect(() => {
+    if (introStage !== 'quote') return;
+    document.body.style.overflow = 'hidden';
 
     const ctx = gsap.context(() => {
       const tl = gsap.timeline();
 
-      // 1. Subtle entrance for manifesto badge
+      // 1. Cloth banner fades smoothly into view
       tl.fromTo(
-        '.preloader-badge',
-        { opacity: 0, y: -12, filter: 'blur(6px)' },
-        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.8, ease: 'power2.out', delay: 0.15 }
+        '.preloader-content',
+        { opacity: 0, scale: 0.96, y: 14 },
+        { opacity: 1, scale: 1, y: 0, duration: 0.9, ease: 'power2.out' }
       )
-      // 2. Author attribution enters smoothly as quote finishes inflating
-      .fromTo(
-        '.preloader-author',
-        { opacity: 0, y: 14, filter: 'blur(8px)' },
-        { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.85, ease: 'power2.out' },
-        2.2
-      )
-      // 3. Progress bar fills steadily over 4.4 seconds
+      // 2. Progress bar fills steadily over ~4.8 seconds
       .fromTo(
         '.preloader-progress',
         { scaleX: 0 },
-        { scaleX: 1, duration: 4.4, ease: 'power1.inOut' },
-        0.2
+        { scaleX: 1, duration: 4.8, ease: 'power1.inOut' },
+        0.15
       )
-      // 4. Ultra-smooth text outro: dissolves text, quote, author & badge into golden blur
+      // 3. Smooth outro dissolve after ~5 seconds
       .to('.preloader-content', {
         opacity: 0,
         y: -24,
         filter: 'blur(14px)',
-        duration: 1.1,
+        duration: 1.0,
         ease: 'power2.inOut'
-      }, 4.6)
-      // 5. Preloader curtain glides upward seamlessly as text dissolve completes
+      }, 5.0)
+      // 4. Curtain glides upward seamlessly revealing portfolio
       .to('.preloader-screen', {
         yPercent: -100,
-        duration: 1.15,
+        duration: 1.1,
         ease: 'power4.inOut',
         onStart: () => {
           setIsLoaded(true);
           document.body.style.overflow = '';
+        },
+        onComplete: () => {
+          setIntroStage('portfolio');
         }
       }, '-=0.25');
     });
 
     return () => {
-      document.body.style.overflow = '';
       ctx.revert();
     };
-  }, []);
+  }, [introStage]);
 
   const handleSkipPreloader = () => {
     gsap.killTweensOf(['.preloader-content', '.preloader-screen']);
@@ -154,6 +194,9 @@ function App() {
       onStart: () => {
         setIsLoaded(true);
         document.body.style.overflow = '';
+      },
+      onComplete: () => {
+        setIntroStage('portfolio');
       }
     });
   };
@@ -204,16 +247,10 @@ function App() {
         { scale: 1, opacity: 1, duration: 1.6, ease: 'power2.out' }
       );
 
-      heroTl.fromTo('.hero-word',
-        { y: '125%', opacity: 0, rotateZ: 2 },
-        { y: '0%', opacity: 1, rotateZ: 0, duration: 1.25, stagger: 0.38, ease: 'power3.out' },
-        '-=0.8'
-      );
-
       heroTl.fromTo('.hero-description',
         { y: 24, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out' },
-        '-=0.5'
+        '-=0.8'
       );
 
       heroTl.fromTo('.hero-card',
@@ -335,51 +372,46 @@ function App() {
       {/* Bespoke Luxury Animated Cursor with Spring Ring & Comet Trail */}
       <AnimatedCursor />
 
-      {/* Cinematic Quote Preloader Screen */}
-      <div
-        className={`fixed inset-0 z-[9999] bg-[#0B0C0F] flex flex-col items-center justify-center px-6 transition-all duration-1200 ease-smooth-out select-none ${
-          isLoaded ? '-translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'
-        }`}
-      >
-        {/* Subtle Ambient Radial Gold Glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[70vw] max-w-[560px] h-[280px] rounded-full bg-[#C8A45C]/10 blur-[130px] pointer-events-none" />
+      {/* Stage 1: Temporal Loom Three.js Intro (~7.5 seconds) */}
+      {introStage === 'loom' && (
+        <TemporalLoomIntro
+          durationMs={7500}
+          isExiting={loomExiting}
+          onReplay={handleReplayLoom}
+          onSkip={handleSkipLoom}
+        />
+      )}
 
-        <div className="relative z-10 max-w-4xl mx-auto flex flex-col items-center text-center">
-          {/* Subtle Eyebrow Badge */}
-          <div className="preloader-badge inline-flex items-center gap-2 mb-6 sm:mb-8 px-3.5 py-1 rounded-full border border-[rgba(200,164,92,0.25)] bg-[rgba(200,164,92,0.06)] backdrop-blur-sm">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C8A45C] animate-pulse" />
-            <span className="font-mono text-[10px] sm:text-xs tracking-[0.2em] text-[#C8A45C] uppercase">
-              Developer Manifesto
-            </span>
-          </div>
-
-          {/* Morph: Inflating Balloon Manifesto Quote (Jitter-inspired) */}
-          <div className="w-full my-2">
-            <MorphInflatingQuote />
-          </div>
-
-          {/* Author Attribution */}
-          <p className="preloader-author font-mono text-xs sm:text-sm md:text-base text-[#A7AFBA] mt-6 sm:mt-7 tracking-[0.16em] uppercase flex items-center justify-center gap-3">
-            <span className="w-8 sm:w-12 h-[1px] bg-[#C8A45C]/50" />
-            <span className="text-[#C8A45C] font-semibold">S. Yuvraj Singh</span>
-            <span className="w-8 sm:w-12 h-[1px] bg-[#C8A45C]/50" />
-          </p>
-
-          {/* Minimal Elegant Timer / Progress Bar */}
-          <div className="preloader-progress-track w-40 sm:w-52 h-[2px] bg-[rgba(242,244,248,0.08)] rounded-full mt-8 sm:mt-10 overflow-hidden">
-            <div className="preloader-progress w-full h-full bg-gradient-to-r from-[#C8A45C]/40 via-[#E8C87C] to-[#C8A45C]/40 origin-left" />
-          </div>
-        </div>
-
-        {/* Skip button for quick testing */}
-        <button
-          type="button"
-          onClick={() => setIsLoaded(true)}
-          className="absolute bottom-6 right-6 font-mono text-[11px] tracking-[0.15em] uppercase text-[#A7AFBA]/60 hover:text-[#C8A45C] transition-colors duration-300"
+      {/* Stage 2: 3D Woven Cloth Quote Screen (~5+ seconds) */}
+      {introStage === 'quote' && (
+        <div
+          className={`preloader-screen fixed inset-0 z-[9999] bg-[#0B080A] flex flex-col items-center justify-center px-4 sm:px-6 select-none ${
+            isLoaded ? 'pointer-events-none' : ''
+          }`}
         >
-          Skip &rarr;
-        </button>
-      </div>
+          {/* Warm Gallery Ambient Spotlight Behind Cloth */}
+          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[75vw] max-w-[680px] h-[340px] rounded-full bg-[#C8A45C]/12 blur-[140px] pointer-events-none" />
+
+          <div className="preloader-content relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center">
+            {/* 3D Simulated Woven Linen Cloth with Georgia Serif Quotation */}
+            <WovenClothQuote />
+
+            {/* Minimal Elegant Timer / Progress Bar */}
+            <div className="preloader-progress-track w-40 sm:w-52 h-[2px] bg-[rgba(242,244,248,0.1)] rounded-full mt-4 overflow-hidden">
+              <div className="preloader-progress w-full h-full bg-gradient-to-r from-[#8E1E24]/70 via-[#E8C87C] to-[#8E1E24]/70 origin-left" />
+            </div>
+          </div>
+
+          {/* Skip button */}
+          <button
+            type="button"
+            onClick={handleSkipPreloader}
+            className="absolute bottom-6 right-6 font-mono text-[11px] tracking-[0.15em] uppercase text-[#A7AFBA]/60 hover:text-[#C8A45C] transition-colors duration-300"
+          >
+            Skip &rarr;
+          </button>
+        </div>
+      )}
 
       {/* Main Content wrapper */}
       <div className={`relative transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
@@ -428,13 +460,9 @@ function App() {
           <div className="section-inner flex flex-col justify-center">
             {/* Headline */}
             <div className="hero-headline relative z-20 max-w-[62vw] mt-[8vh]">
-              <h1 className="text-[clamp(36px,5.2vw,78px)] font-bold uppercase tracking-[0.08em] leading-[0.95] text-[#F2F4F8]">
-                <span className="block overflow-hidden py-0.5">
-                  <span className="hero-word block">Creative</span>
-                </span>
-                <span className="block overflow-hidden py-0.5">
-                  <span className="hero-word block text-gradient">Developer</span>
-                </span>
+              <h1 className="text-[clamp(36px,5.2vw,78px)] font-bold uppercase tracking-[0.06em] leading-[1.06] text-[#F2F4F8] flex flex-col items-start gap-2">
+                <ElasticStretchText text="Creative" />
+                <ElasticStretchText text="*Developer*" />
               </h1>
               <p className="hero-description text-[#A7AFBA] text-sm md:text-base mt-4 max-w-md leading-relaxed font-light">
                 From pixels to production, I build seamless digital experiences that blend creativity and clean code.

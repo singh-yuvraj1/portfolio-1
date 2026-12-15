@@ -11,8 +11,12 @@ section {
 }
 
 /* Hero specific */
-.hero-headline span {
-  display: block;
+.hero-headline .heading-stretch-group {
+  display: inline-flex;
+}
+
+.hero-headline .heading-stretch-char {
+  display: inline-block;
 }
 
 /* Project card hover effects */
@@ -568,6 +572,94 @@ a:focus-visible {
     cursor: none !important;
   }
 }
+
+/* ========================================================
+   ELASTIC VERTICAL STRETCH HEADINGS (Top-Pinned Variable Height)
+   ======================================================== */
+.heading-stretch-char {
+  display: inline-block;
+  transform-origin: 50% 8%;
+  will-change: transform;
+}
+
+.heading-stretch-a {
+  animation: headingStretchA 2.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.heading-stretch-b {
+  animation: headingStretchB 3.2s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.heading-stretch-c {
+  animation: headingStretchC 2.95s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+.heading-stretch-group:hover .heading-stretch-a {
+  animation-duration: 1.7s;
+}
+
+.heading-stretch-group:hover .heading-stretch-b {
+  animation-duration: 2s;
+}
+
+.heading-stretch-group:hover .heading-stretch-c {
+  animation-duration: 1.85s;
+}
+
+@keyframes headingStretchA {
+  0%, 100% {
+    transform: scaleY(0.84);
+  }
+  38% {
+    transform: scaleY(1.3);
+  }
+  72% {
+    transform: scaleY(0.95);
+  }
+}
+
+@keyframes headingStretchB {
+  0%, 100% {
+    transform: scaleY(1.24);
+  }
+  44% {
+    transform: scaleY(0.76);
+  }
+  78% {
+    transform: scaleY(1.06);
+  }
+}
+
+@keyframes headingStretchC {
+  0%, 100% {
+    transform: scaleY(0.92);
+  }
+  34% {
+    transform: scaleY(0.75);
+  }
+  68% {
+    transform: scaleY(1.36);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heading-stretch-a,
+  .heading-stretch-b,
+  .heading-stretch-c {
+    animation: none;
+  }
+}
+
+/* Temporal Loom intro progress animation */
+@keyframes loomProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
 
 
 

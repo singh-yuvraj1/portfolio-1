@@ -1,14 +1,10 @@
 import { motion } from 'framer-motion';
+import ElasticStretchText from './ElasticStretchText';
 
 /**
  * AnimatedHeading
- * Staggered, kinetic word-by-word reveal for portfolio headings.
- * 
- * Order of appearance:
- * 1. Eyebrow badge / label appears first.
- * 2. Words in the heading slide up sequentially out of an overflow mask (Word 1 -> Word 2 -> Word 3...).
- * 3. Subtitle / description appears smoothly after.
- * 
+ * Renders section headings with a smooth fade-in reveal and top-pinned elastic vertical character stretch.
+ *
  * Syntax:
  * - Words wrapped in `*...*` (e.g. `*work with.*`) automatically receive `text-gradient`.
  * - Or pass `gradientWords={['work', 'with.']}`.
@@ -21,96 +17,46 @@ export const AnimatedHeading = ({
   align = 'left',
   className = '',
   gradientWords = [],
-  delay = 0,
-  stagger = 0.18,
-  wordDuration = 0.95
+  delay = 0
 }) => {
-  // Parse title into word tokens with gradient detection
-  const parseWords = (text) => {
-    if (!text) return [];
-    const words = [];
-    const tokenRegex = /(\*[^*]+\*|\S+)/g;
-    let match;
-
-    while ((match = tokenRegex.exec(text)) !== null) {
-      const raw = match[0];
-      if (raw.startsWith('*') && raw.endsWith('*')) {
-        const inner = raw.slice(1, -1);
-        inner.split(/\s+/).forEach((w) => {
-          if (w) words.push({ text: w, isGradient: true });
-        });
-      } else {
-        const isGrad = gradientWords.some((gw) =>
-          raw.toLowerCase().includes(gw.toLowerCase())
-        );
-        words.push({ text: raw, isGradient: isGrad });
-      }
-    }
-    return words;
-  };
-
-  const parsedWords = parseWords(title);
   const plainTitle = title.replace(/\*/g, '');
   const HeadingTag = as;
 
-  // Staggered Container (Slow, deliberate pacing so each word's entrance is distinct)
-  const delayChildren = delay + (eyebrow ? 0.22 : 0.08);
-
-  const containerVariants = {
-    hidden: { opacity: 1 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: stagger,
-        delayChildren
-      }
-    }
-  };
-
-  // Eyebrow variant (appears first with a gentle glide)
   const eyebrowVariants = {
-    hidden: { opacity: 0, y: 14, filter: 'blur(4px)' },
+    hidden: { opacity: 0, y: 12, filter: 'blur(4px)' },
     visible: {
       opacity: 1,
       y: 0,
       filter: 'blur(0px)',
       transition: {
-        duration: 0.7,
+        duration: 0.6,
         delay,
         ease: [0.16, 1, 0.3, 1]
       }
     }
   };
 
-  // Word variant (masked upward slide with graceful, slowed deceleration)
-  const wordVariants = {
-    hidden: {
-      y: '130%',
-      opacity: 0,
-      rotateZ: 2
-    },
+  const titleVariants = {
+    hidden: { opacity: 0, y: 18 },
     visible: {
-      y: '0%',
       opacity: 1,
-      rotateZ: 0,
+      y: 0,
       transition: {
-        duration: wordDuration,
+        duration: 0.7,
+        delay: delay + (eyebrow ? 0.12 : 0.04),
         ease: [0.16, 1, 0.3, 1]
       }
     }
   };
 
-  // Subtitle variant (appears gently after heading words complete)
-  const subtitleDelay = delayChildren + parsedWords.length * stagger + 0.12;
-
   const subtitleVariants = {
-    hidden: { opacity: 0, y: 14 },
+    hidden: { opacity: 0, y: 12 },
     visible: {
       opacity: 1,
       y: 0,
       transition: {
-        duration: 0.8,
-        delay: subtitleDelay,
+        duration: 0.75,
+        delay: delay + 0.24,
         ease: [0.16, 1, 0.3, 1]
       }
     }
@@ -118,8 +64,8 @@ export const AnimatedHeading = ({
 
   const headingSizeClass =
     as === 'h1'
-      ? 'text-[clamp(36px,5.2vw,78px)] font-bold uppercase tracking-[0.08em] leading-[0.98]'
-      : 'text-[clamp(28px,3.6vw,48px)] font-bold uppercase tracking-[0.06em] leading-[1.08]';
+      ? 'text-[clamp(36px,5.2vw,78px)] font-bold uppercase tracking-[0.06em] leading-[1.06]'
+      : 'text-[clamp(28px,3.6vw,48px)] font-bold uppercase tracking-[0.05em] leading-[1.12]';
 
   const alignClass =
     align === 'center'
@@ -130,7 +76,7 @@ export const AnimatedHeading = ({
 
   return (
     <div className={`flex flex-col ${alignClass} ${className}`}>
-      {/* 1. Eyebrow badge / category label (appears first) */}
+      {/* 1. Eyebrow badge / category label */}
       {eyebrow && (
         <motion.div
           initial="hidden"
@@ -151,39 +97,27 @@ export const AnimatedHeading = ({
         </motion.div>
       )}
 
-      {/* 2. Main Title (sequential word-by-word reveal) */}
+      {/* 2. Main Title (elastic vertical stretch typography) */}
       <HeadingTag
         aria-label={plainTitle}
         className={`${headingSizeClass} text-[#F2F4F8]`}
       >
         <motion.span
-          aria-hidden="true"
           initial="hidden"
           whileInView="visible"
           viewport={{ once: false, amount: 0.2 }}
-          variants={containerVariants}
-          className="inline-flex flex-wrap items-baseline"
-          style={{ justifyContent: align === 'center' ? 'center' : align === 'right' ? 'flex-end' : 'flex-start' }}
+          variants={titleVariants}
+          className="inline-block"
         >
-          {parsedWords.map((item, idx) => (
-            <span
-              key={`${item.text}-${idx}`}
-              className="inline-block overflow-hidden align-top py-0.5"
-            >
-              <motion.span
-                variants={wordVariants}
-                className={`inline-block mr-[0.28em] ${
-                  item.isGradient ? 'text-gradient' : 'text-[#F2F4F8]'
-                }`}
-              >
-                {item.text}
-              </motion.span>
-            </span>
-          ))}
+          <ElasticStretchText
+            text={title}
+            gradientWords={gradientWords}
+            align={align}
+          />
         </motion.span>
       </HeadingTag>
 
-      {/* 3. Subtitle / Description (reveals after words complete) */}
+      {/* 3. Subtitle / Description */}
       {subtitle && (
         <motion.p
           initial="hidden"
