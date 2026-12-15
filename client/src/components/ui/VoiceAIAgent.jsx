@@ -17,16 +17,26 @@ import {
   Mail,
   FileText,
   ArrowUp,
-  ArrowDown,
-  ShieldCheck
+  ShieldCheck,
+  ExternalLink
 } from 'lucide-react';
+
+const PROJECT_VOICE_MAP = [
+  { id: 'hiremind', title: 'HireMind-AI', keywords: ['hiremind', 'hire mind'] },
+  { id: 'tasktitan', title: 'TaskTitan-AI', keywords: ['tasktitan', 'task titan', 'kai'] },
+  { id: 'hungrybites', title: 'Hungry Bites', keywords: ['hungry', 'safewalk'] },
+  { id: 'aiattend', title: 'Ai attendance System', keywords: ['attendance', 'attend', 'report'] },
+  { id: 'codestudio', title: 'Code Studio', keywords: ['code studio', 'codestudio', 'capsule'] },
+  { id: 'qrmaker', title: 'Qr Maker', keywords: ['qr maker', 'qrmaker', 'qr'] },
+  { id: 'sudukulab', title: 'Suduko Lab', keywords: ['sudoku', 'suduko', 'slab'] }
+];
 
 /**
  * VoiceAIAgent
- * An ultra-reliable, responsive AI Voice Navigator for Yuvraj's portfolio.
- * Listens to speech commands via Web Speech API (SpeechRecognition / webkitSpeechRecognition),
- * provides instant visual and audio feedback, smoothly scrolls to sections,
- * and includes one-tap quick action buttons and text input fallbacks.
+ * Reliable, glitch-free AI Voice Navigator for Yuvraj's portfolio.
+ * Uses mutable refs to keep Web Speech API stable across state updates,
+ * filters self-speech feedback loops, gracefully handles browser/network blocks,
+ * and offers one-tap navigation chips + text command search as instant fallbacks.
  */
 export const VoiceAIAgent = ({
   heroRef,
@@ -37,7 +47,7 @@ export const VoiceAIAgent = ({
   certificationsRef,
   testimonialsRef,
   contactRef,
-  resumeUrl = "https://drive.google.com/file/d/1uYP4oG0wECtcAfMej1FFGQHrTrqD1PkY/view?usp=drivesdk"
+  resumeUrl = 'https://drive.google.com/file/d/1uYP4oG0wECtcAfMej1FFGQHrTrqD1PkY/view?usp=drivesdk'
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -46,18 +56,25 @@ export const VoiceAIAgent = ({
   const [transcript, setTranscript] = useState('');
   const [statusMessage, setStatusMessage] = useState('Ready for your command');
   const [lastAction, setLastAction] = useState(null);
+  const [pendingLink, setPendingLink] = useState(null);
   const [textInput, setTextInput] = useState('');
   const [hasSpeechSupport, setHasSpeechSupport] = useState(true);
 
-  // Mutable refs to prevent stale closure bugs inside Web Speech callbacks
+  // Mutable refs prevent stale closures & avoid re-initializing SpeechRecognition on state changes
   const isListeningRef = useRef(false);
   const isSpeakingRef = useRef(false);
+  const isMutedRef = useRef(false);
   const recognitionRef = useRef(null);
   const inputRef = useRef(null);
   const restartTimeoutRef = useRef(null);
+  const speechTimeoutRef = useRef(null);
+  const lastActionTimeoutRef = useRef(null);
+  const transcriptClearTimeoutRef = useRef(null);
   const lastActionTimeRef = useRef(0);
+  const executeCommandRef = useRef(null);
 
-  // Quick navigation chips configuration
+  isMutedRef.current = isMuted;
+
   const QUICK_COMMANDS = [
     { label: 'Projects', icon: FolderGit2, command: 'open projects' },
     { label: 'Experience', icon: Briefcase, command: 'go to experience' },
@@ -70,22 +87,49 @@ export const VoiceAIAgent = ({
     { label: 'Top', icon: ArrowUp, command: 'scroll to top' }
   ];
 
-  // Voice synthesis audio feedback with anti-echo protection
+  const showActionToast = useCallback((label) => {
+    setLastAction(label);
+    if (lastActionTimeoutRef.current) clearTimeout(lastActionTimeoutRef.current);
+    lastActionTimeoutRef.current = setTimeout(() => {
+      setLastAction(null);
+    }, 3200);
+  }, []);
+
+  // Pre-warm voices list in Chrome/Edge
+  useEffect(() => {
+    if (!('speechSynthesis' in window)) return;
+    const warmVoices = () => window.speechSynthesis.getVoices();
+    warmVoices();
+    window.speechSynthesis.addEventListener?.('voiceschanged', warmVoices);
+    return () => {
+      window.speechSynthesis.removeEventListener?.('voiceschanged', warmVoices);
+    };
+  }, []);
+
+  // Voice synthesis feedback with clean echo suppression & timeout cleanup
   const speakResponse = useCallback((text) => {
-    if (isMuted || !('speechSynthesis' in window)) return;
+    if (isMutedRef.current || !('speechSynthesis' in window)) return;
 
     try {
-      window.speechSynthesis.cancel(); // Stop pending speech
+      if (speechTimeoutRef.current) clearTimeout(speechTimeoutRef.current);
+      window.speechSynthesis.cancel();
+      window.speechSynthesis.resume?.();
+
       const utterance = new SpeechSynthesisUtterance(text);
       utterance.rate = 1.05;
       utterance.pitch = 1.0;
 
-      // Prevent garbage collection in Chrome mid-speech
+      // Retain reference so Chrome GC does not drop utterance mid-speech
       window.__voice_utterance = utterance;
 
       const voices = window.speechSynthesis.getVoices();
-      const naturalVoice = voices.find(v =>
-        v.lang.startsWith('en') && (v.name.includes('Natural') || v.name.includes('Google') || v.name.includes('Samantha') || v.name.includes('David'))
+      const naturalVoice = voices.find(
+        (v) =>
+          v.lang.startsWith('en') &&
+          (v.name.includes('Natural') ||
+            v.name.includes('Google') ||
+            v.name.includes('Samantha') ||
+            v.name.includes('David'))
       );
       if (naturalVoice) utterance.voice = naturalVoice;
 
@@ -93,15 +137,17 @@ export const VoiceAIAgent = ({
       setIsSpeaking(true);
 
       const finishSpeech = () => {
+        if (speechTimeoutRef.current) {
+          clearTimeout(speechTimeoutRef.current);
+          speechTimeoutRef.current = null;
+        }
         isSpeakingRef.current = false;
         setIsSpeaking(false);
       };
 
       utterance.onend = finishSpeech;
       utterance.onerror = finishSpeech;
-
-      // Safety timeout in case onend doesn't trigger
-      setTimeout(finishSpeech, 4000);
+      speechTimeoutRef.current = setTimeout(finishSpeech, 3800);
 
       window.speechSynthesis.speak(utterance);
     } catch (e) {
@@ -109,234 +155,296 @@ export const VoiceAIAgent = ({
       isSpeakingRef.current = false;
       setIsSpeaking(false);
     }
-  }, [isMuted]);
+  }, []);
 
-  // Smooth scroll with fixed navbar offset
-  const scrollToRef = useCallback((ref, sectionName, spokenText) => {
-    if (ref && ref.current) {
-      const navOffset = 75;
-      const elementPosition = ref.current.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - navOffset;
+  // Smooth scroll utility with navbar offset
+  const scrollToRef = useCallback(
+    (ref, sectionName, spokenText) => {
+      if (ref && ref.current) {
+        const navOffset = 75;
+        const elementPosition = ref.current.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - navOffset;
 
-      window.scrollTo({
-        top: Math.max(0, offsetPosition),
-        behavior: 'smooth'
-      });
+        window.scrollTo({
+          top: Math.max(0, offsetPosition),
+          behavior: 'smooth'
+        });
 
-      setStatusMessage(`Navigating to ${sectionName}...`);
-      setLastAction(`Opened ${sectionName}`);
-      speakResponse(spokenText || `Opening ${sectionName}.`);
-      return true;
+        setPendingLink(null);
+        setStatusMessage(`Navigating to ${sectionName}...`);
+        showActionToast(`Opened ${sectionName}`);
+        speakResponse(spokenText || `Opening ${sectionName}.`);
+        return true;
+      }
+      return false;
+    },
+    [showActionToast, speakResponse]
+  );
+
+  const openExternalSafe = useCallback((url, label) => {
+    const win = window.open(url, '_blank', 'noopener,noreferrer');
+    if (!win) {
+      setPendingLink({ url, label });
+      setStatusMessage(`Popup blocked — click "${label}" below to open.`);
+    } else {
+      setPendingLink(null);
     }
-    return false;
-  }, [speakResponse]);
+  }, []);
 
-  // Main Command & Natural Language Intent Parser
-  const executeCommand = useCallback((commandText, shouldSpeakFallback = true) => {
-    const raw = (commandText || '').toLowerCase().trim();
-    if (!raw) return false;
+  // Main natural-language navigation intent parser
+  const executeCommand = useCallback(
+    (commandText, shouldSpeakFallback = true) => {
+      const raw = (commandText || '').toLowerCase().trim();
+      if (!raw) return false;
 
-    // 1. Projects Section
-    if (
-      raw.includes('project') ||
-      raw.includes('work') ||
-      raw.includes('portfolio') ||
-      raw.includes('app') ||
-      raw.includes('build') ||
-      raw.includes('case study') ||
-      raw.includes('hiremind') ||
-      raw.includes('tasktitan') ||
-      raw.includes('safewalk') ||
-      raw.includes('hungry')
-    ) {
-      return scrollToRef(workRef, 'Selected Projects', 'Opening Selected Projects.');
-    }
+      // 0. Specific Project Lookup (rotates 3D carousel directly to project)
+      const matchedProject = PROJECT_VOICE_MAP.find((proj) =>
+        proj.keywords.some((kw) => raw.includes(kw))
+      );
+      if (matchedProject) {
+        const action = raw.includes('live') || raw.includes('demo')
+          ? 'live'
+          : raw.includes('github') || raw.includes('code') || raw.includes('repo')
+          ? 'github'
+          : null;
 
-    // 2. Experience & Leadership
-    if (
-      raw.includes('experience') ||
-      raw.includes('intern') ||
-      raw.includes('training') ||
-      raw.includes('career') ||
-      raw.includes('leadership') ||
-      raw.includes('job') ||
-      raw.includes('ansh') ||
-      raw.includes('gfg') ||
-      raw.includes('geeksforgeeks') ||
-      raw.includes('ambassador') ||
-      raw.includes('mantri')
-    ) {
-      return scrollToRef(experienceRef, 'Experience & Leadership', 'Taking you to Experience and Leadership.');
-    }
+        window.dispatchEvent(
+          new CustomEvent('voice-open-project', {
+            detail: { projectId: matchedProject.id, action }
+          })
+        );
+        setPendingLink(null);
+        setStatusMessage(`Focusing ${matchedProject.title}...`);
+        showActionToast(`Opened ${matchedProject.title}`);
+        speakResponse(`Opening ${matchedProject.title}.`);
+        return true;
+      }
 
-    // 3. Tech Stack & Skills
-    if (
-      raw.includes('tech stack') ||
-      raw.includes('stack') ||
-      raw.includes('skill') ||
-      raw.includes('technolog') ||
-      raw.includes('language') ||
-      raw.includes('tools') ||
-      raw.includes('framework')
-    ) {
-      return scrollToRef(techStackRef, 'Tech Stack', 'Displaying Tech Stack and Skills.');
-    }
+      // 1. Projects Section
+      if (
+        raw.includes('project') ||
+        raw.includes('work') ||
+        raw.includes('portfolio') ||
+        raw.includes('app') ||
+        raw.includes('build') ||
+        raw.includes('case study')
+      ) {
+        return scrollToRef(workRef, 'Selected Projects', 'Opening Selected Projects.');
+      }
 
-    // 4. Badges & Milestones
-    if (raw.includes('badge') || raw.includes('milestone')) {
-      if (testimonialsRef && testimonialsRef.current) {
-        return scrollToRef(testimonialsRef, 'Badges & Milestones', 'Opening Badges and Milestones.');
-      } else {
+      // 2. Experience & Leadership
+      if (
+        raw.includes('experience') ||
+        raw.includes('intern') ||
+        raw.includes('training') ||
+        raw.includes('career') ||
+        raw.includes('leadership') ||
+        raw.includes('job') ||
+        raw.includes('ansh') ||
+        raw.includes('gfg') ||
+        raw.includes('geeksforgeeks') ||
+        raw.includes('ambassador') ||
+        raw.includes('mantri')
+      ) {
+        return scrollToRef(
+          experienceRef,
+          'Experience & Leadership',
+          'Taking you to Experience and Leadership.'
+        );
+      }
+
+      // 3. Tech Stack & Skills
+      if (
+        raw.includes('tech stack') ||
+        raw.includes('stack') ||
+        raw.includes('skill') ||
+        raw.includes('technolog') ||
+        raw.includes('language') ||
+        raw.includes('tools') ||
+        raw.includes('framework')
+      ) {
+        return scrollToRef(techStackRef, 'Tech Stack', 'Displaying Tech Stack and Skills.');
+      }
+
+      // 4. Badges & Milestones
+      if (raw.includes('badge') || raw.includes('milestone') || raw.includes('leetcode')) {
+        if (testimonialsRef && testimonialsRef.current) {
+          return scrollToRef(
+            testimonialsRef,
+            'Badges & Milestones',
+            'Opening Badges and Milestones.'
+          );
+        }
         return scrollToRef(certificationsRef, 'Certifications', 'Opening Certifications.');
       }
-    }
 
-    // 5. Certifications & Credentials
-    if (
-      raw.includes('certif') ||
-      raw.includes('credential') ||
-      raw.includes('award') ||
-      raw.includes('achievement') ||
-      raw.includes('aws')
-    ) {
-      return scrollToRef(certificationsRef, 'Certifications', 'Opening Certifications and Credentials.');
-    }
+      // 5. Certifications & Credentials
+      if (
+        raw.includes('certif') ||
+        raw.includes('credential') ||
+        raw.includes('award') ||
+        raw.includes('achievement') ||
+        raw.includes('aws') ||
+        raw.includes('hackathon')
+      ) {
+        return scrollToRef(
+          certificationsRef,
+          'Certifications',
+          'Opening Certifications and Credentials.'
+        );
+      }
 
-    // 6. About Section
-    if (
-      raw.includes('about') ||
-      raw.includes('who are you') ||
-      raw.includes('who is yuvraj') ||
-      raw.includes('bio') ||
-      raw.includes('background') ||
-      raw.includes('introduce') ||
-      raw.includes('story') ||
-      raw.includes('profile')
-    ) {
-      return scrollToRef(aboutRef, 'About Section', 'Here is the About section and background.');
-    }
+      // 6. About Section
+      if (
+        raw.includes('about') ||
+        raw.includes('who are you') ||
+        raw.includes('who is yuvraj') ||
+        raw.includes('bio') ||
+        raw.includes('background') ||
+        raw.includes('introduce') ||
+        raw.includes('story') ||
+        raw.includes('profile')
+      ) {
+        return scrollToRef(aboutRef, 'About Section', 'Here is the About section and background.');
+      }
 
-    // 7. Contact & Hiring
-    if (
-      raw.includes('contact') ||
-      raw.includes('hire') ||
-      raw.includes('email') ||
-      raw.includes('reach') ||
-      raw.includes('touch') ||
-      raw.includes('message') ||
-      raw.includes('talk') ||
-      raw.includes('say hi')
-    ) {
-      return scrollToRef(contactRef, 'Contact Hub', 'Navigating to Contact Hub.');
-    }
+      // 7. Contact & Hiring
+      if (
+        raw.includes('contact') ||
+        raw.includes('hire') ||
+        raw.includes('email') ||
+        raw.includes('reach') ||
+        raw.includes('touch') ||
+        raw.includes('message') ||
+        raw.includes('talk') ||
+        raw.includes('say hi')
+      ) {
+        return scrollToRef(contactRef, 'Contact Hub', 'Navigating to Contact Hub.');
+      }
 
-    // 8. Resume
-    if (
-      raw.includes('resume') ||
-      raw.includes('cv') ||
-      raw.includes('curriculum')
-    ) {
-      setStatusMessage('Opening Yuvraj’s Resume...');
-      setLastAction('Opened Resume');
-      speakResponse('Opening Yuvraj’s resume.');
-      window.open(resumeUrl, '_blank', 'noopener,noreferrer');
-      return true;
-    }
+      // 8. Resume
+      if (raw.includes('resume') || raw.includes('cv') || raw.includes('curriculum')) {
+        setStatusMessage('Opening Yuvraj’s Resume...');
+        showActionToast('Opened Resume');
+        speakResponse('Opening Yuvraj’s resume.');
+        openExternalSafe(resumeUrl, 'Open Resume');
+        return true;
+      }
 
-    // 9. Scroll to Top / Hero
-    if (
-      raw.includes('top') ||
-      raw.includes('home') ||
-      raw.includes('start') ||
-      raw.includes('begin') ||
-      raw.includes('back to top')
-    ) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setStatusMessage('Scrolled to Top');
-      setLastAction('Scrolled to Top');
-      speakResponse('Scrolling back to the top.');
-      return true;
-    }
+      // 9. Scroll to Top / Hero
+      if (
+        raw.includes('top') ||
+        raw.includes('home') ||
+        raw.includes('start') ||
+        raw.includes('begin') ||
+        raw.includes('back to top')
+      ) {
+        if (heroRef && heroRef.current) {
+          heroRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        setPendingLink(null);
+        setStatusMessage('Scrolled to Top');
+        showActionToast('Scrolled to Top');
+        speakResponse('Scrolling back to the top.');
+        return true;
+      }
 
-    // 10. Scroll Down
-    if (raw.includes('scroll down') || raw.includes('go down') || raw.includes('page down')) {
-      window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
-      setStatusMessage('Scrolling down...');
-      speakResponse('Scrolling down.');
-      return true;
-    }
+      // 10. Scroll Down
+      if (raw.includes('scroll down') || raw.includes('go down') || raw.includes('page down')) {
+        window.scrollBy({ top: window.innerHeight * 0.8, behavior: 'smooth' });
+        setStatusMessage('Scrolling down...');
+        showActionToast('Scrolled Down');
+        speakResponse('Scrolling down.');
+        return true;
+      }
 
-    // 11. Scroll Up
-    if (raw.includes('scroll up') || raw.includes('go up') || raw.includes('page up')) {
-      window.scrollBy({ top: -window.innerHeight * 0.8, behavior: 'smooth' });
-      setStatusMessage('Scrolling up...');
-      speakResponse('Scrolling up.');
-      return true;
-    }
+      // 11. Scroll Up
+      if (raw.includes('scroll up') || raw.includes('go up') || raw.includes('page up')) {
+        window.scrollBy({ top: -window.innerHeight * 0.8, behavior: 'smooth' });
+        setStatusMessage('Scrolling up...');
+        showActionToast('Scrolled Up');
+        speakResponse('Scrolling up.');
+        return true;
+      }
 
-    // 12. GitHub / Socials
-    if (raw.includes('github') || raw.includes('repo')) {
-      setStatusMessage('Opening GitHub Profile...');
-      speakResponse('Opening GitHub profile.');
-      window.open('https://github.com/singh-yuvraj1', '_blank', 'noopener,noreferrer');
-      return true;
-    }
+      // 12. GitHub / LinkedIn
+      if (raw.includes('github') || raw.includes('git') || raw.includes('repo')) {
+        setStatusMessage('Opening GitHub Profile...');
+        showActionToast('Opened GitHub');
+        speakResponse('Opening GitHub profile.');
+        openExternalSafe('https://github.com/singh-yuvraj1', 'Open GitHub');
+        return true;
+      }
 
-    if (raw.includes('linkedin')) {
-      setStatusMessage('Opening LinkedIn Profile...');
-      speakResponse('Opening LinkedIn profile.');
-      window.open('https://www.linkedin.com/in/singh-yuvraj2131/', '_blank', 'noopener,noreferrer');
-      return true;
-    }
+      if (raw.includes('linkedin')) {
+        setStatusMessage('Opening LinkedIn Profile...');
+        showActionToast('Opened LinkedIn');
+        speakResponse('Opening LinkedIn profile.');
+        openExternalSafe('https://www.linkedin.com/in/singh-yuvraj2131/', 'Open LinkedIn');
+        return true;
+      }
 
-    // 13. Close / Minimize
-    if (raw.includes('close') || raw.includes('minimize') || raw.includes('hide')) {
-      setIsOpen(false);
-      speakResponse('Minimizing voice navigator.');
-      return true;
-    }
+      // 13. Close / Minimize
+      if (raw.includes('close') || raw.includes('minimize') || raw.includes('hide')) {
+        setIsOpen(false);
+        speakResponse('Minimizing voice navigator.');
+        return true;
+      }
 
-    // 14. Mute / Unmute
-    if (raw.includes('mute') || raw.includes('quiet') || raw.includes('silent')) {
-      setIsMuted(true);
-      setStatusMessage('Audio feedback muted');
-      return true;
-    }
+      // 14. Mute / Unmute
+      if (raw.includes('unmute') || raw.includes('speak')) {
+        isMutedRef.current = false;
+        setIsMuted(false);
+        setStatusMessage('Audio feedback enabled');
+        speakResponse('Audio feedback enabled.');
+        return true;
+      }
 
-    if (raw.includes('unmute')) {
-      setIsMuted(false);
-      setStatusMessage('Audio feedback enabled');
-      speakResponse('Audio feedback enabled.');
-      return true;
-    }
+      if (raw.includes('mute') || raw.includes('quiet') || raw.includes('silent')) {
+        window.speechSynthesis?.cancel();
+        isSpeakingRef.current = false;
+        setIsSpeaking(false);
+        isMutedRef.current = true;
+        setIsMuted(true);
+        setStatusMessage('Audio feedback muted');
+        return true;
+      }
 
-    // Fallback if triggered via explicit submit or final result
-    if (shouldSpeakFallback) {
-      setStatusMessage(`Heard: "${commandText}" • Try "open projects" or "skills"`);
-      speakResponse("I didn't recognize that section. Try saying 'open projects' or 'skills'.");
-    }
+      if (shouldSpeakFallback) {
+        setStatusMessage(`Heard: "${commandText}" • Try "open projects" or "skills"`);
+        speakResponse("I didn't recognize that section. Try saying 'open projects' or 'skills'.");
+      }
 
-    return false;
-  }, [
-    workRef,
-    experienceRef,
-    techStackRef,
-    certificationsRef,
-    testimonialsRef,
-    aboutRef,
-    contactRef,
-    resumeUrl,
-    scrollToRef,
-    speakResponse
-  ]);
+      return false;
+    },
+    [
+      heroRef,
+      workRef,
+      experienceRef,
+      techStackRef,
+      certificationsRef,
+      testimonialsRef,
+      aboutRef,
+      contactRef,
+      resumeUrl,
+      scrollToRef,
+      openExternalSafe,
+      showActionToast,
+      speakResponse
+    ]
+  );
 
-  // Initialize Speech Recognition once
+  executeCommandRef.current = executeCommand;
+
+  // Initialize SpeechRecognition exactly once on mount
   useEffect(() => {
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
       setHasSpeechSupport(false);
-      setStatusMessage('Voice recognition not supported. Use shortcuts or text input below.');
+      setStatusMessage('Voice recognition unsupported in this browser. Tap shortcuts or type below!');
       return;
     }
 
@@ -354,7 +462,6 @@ export const VoiceAIAgent = ({
       };
 
       recognition.onresult = (event) => {
-        // Prevent feedback loop when agent is speaking aloud
         if (isSpeakingRef.current) return;
 
         let interimText = '';
@@ -370,35 +477,46 @@ export const VoiceAIAgent = ({
         }
 
         const activeText = (finalText || interimText).trim();
-        if (activeText) {
-          setTranscript(activeText);
+        if (!activeText) return;
 
-          // Fast-path intent matching: execute immediately when command keyword heard
-          const now = Date.now();
-          if (now - lastActionTimeRef.current > 1300) {
-            const matched = executeCommand(activeText, false);
-            if (matched) {
-              lastActionTimeRef.current = now;
-              setTimeout(() => setTranscript(''), 2200);
-            }
+        setTranscript(activeText);
+
+        const now = Date.now();
+        if (now - lastActionTimeRef.current > 1200) {
+          const matched = executeCommandRef.current?.(activeText, false);
+          if (matched) {
+            lastActionTimeRef.current = now;
+            if (transcriptClearTimeoutRef.current) clearTimeout(transcriptClearTimeoutRef.current);
+            transcriptClearTimeoutRef.current = setTimeout(() => setTranscript(''), 2000);
+          } else if (finalText) {
+            setStatusMessage(`Heard: "${finalText.trim()}" • Try "projects" or "skills"`);
           }
         }
       };
 
       recognition.onerror = (event) => {
+        if (event.error === 'no-speech' || event.error === 'aborted') {
+          return;
+        }
+        isListeningRef.current = false;
+        setIsListening(false);
+        if (restartTimeoutRef.current) {
+          clearTimeout(restartTimeoutRef.current);
+          restartTimeoutRef.current = null;
+        }
+
         if (event.error === 'not-allowed') {
-          setStatusMessage('Microphone access blocked. Allow mic in browser address bar.');
-          setIsListening(false);
-          isListeningRef.current = false;
-        } else if (event.error === 'no-speech') {
-          // Normal silence, keep listening
+          setStatusMessage('Microphone blocked. Allow mic access in browser settings.');
         } else if (event.error === 'audio-capture') {
-          setStatusMessage('Microphone not detected or in use by another app.');
+          setStatusMessage('No microphone found or mic is busy in another app.');
+        } else if (event.error === 'network' || event.error === 'service-not-allowed') {
+          setStatusMessage('Speech engine unavailable (network/browser block). Tap shortcuts or type below.');
+        } else {
+          setStatusMessage(`Speech status: ${event.error}. Use shortcuts or type below.`);
         }
       };
 
       recognition.onend = () => {
-        // Asynchronous safe restart using mutable ref to bypass stale closures
         if (isListeningRef.current) {
           if (restartTimeoutRef.current) clearTimeout(restartTimeoutRef.current);
           restartTimeoutRef.current = setTimeout(() => {
@@ -406,7 +524,7 @@ export const VoiceAIAgent = ({
               try {
                 recognitionRef.current.start();
               } catch (e) {
-                // Ignore already-started errors
+                // Ignore if already started
               }
             }
           }, 250);
@@ -419,28 +537,41 @@ export const VoiceAIAgent = ({
     } catch (err) {
       console.warn('SpeechRecognition init error:', err);
       setHasSpeechSupport(false);
+      setStatusMessage('Voice engine could not start. Use shortcuts or type below.');
     }
 
     return () => {
       isListeningRef.current = false;
       if (restartTimeoutRef.current) clearTimeout(restartTimeoutRef.current);
+      if (speechTimeoutRef.current) clearTimeout(speechTimeoutRef.current);
+      if (lastActionTimeoutRef.current) clearTimeout(lastActionTimeoutRef.current);
+      if (transcriptClearTimeoutRef.current) clearTimeout(transcriptClearTimeoutRef.current);
       if (recognitionRef.current) {
         try {
           recognitionRef.current.abort();
         } catch (e) {}
       }
+      window.speechSynthesis?.cancel();
     };
-  }, [executeCommand]);
+  }, []);
 
-  // Toggle listening button handler
+  // Safe mic start / pause toggle
   const toggleListening = () => {
-    if (!recognitionRef.current) return;
+    const recognition = recognitionRef.current;
+    if (!recognition) {
+      setStatusMessage('Voice recognition unsupported. Tap shortcuts or type below.');
+      return;
+    }
 
     if (isListeningRef.current) {
       isListeningRef.current = false;
       setIsListening(false);
+      if (restartTimeoutRef.current) {
+        clearTimeout(restartTimeoutRef.current);
+        restartTimeoutRef.current = null;
+      }
       try {
-        recognitionRef.current.stop();
+        recognition.stop();
       } catch (e) {}
       setStatusMessage('Mic paused • Click mic to speak');
     } else {
@@ -448,15 +579,32 @@ export const VoiceAIAgent = ({
       setIsListening(true);
       setStatusMessage('Starting microphone...');
       try {
-        recognitionRef.current.start();
+        recognition.start();
       } catch (err) {
-        // In case start was already called
-        console.warn('Recognition start warning:', err);
+        if (err?.name === 'InvalidStateError') {
+          try {
+            recognition.abort();
+          } catch (e) {}
+          setTimeout(() => {
+            if (isListeningRef.current && recognitionRef.current) {
+              try {
+                recognitionRef.current.start();
+              } catch (e) {
+                isListeningRef.current = false;
+                setIsListening(false);
+                setStatusMessage('Could not start mic. Tap mic again or type below.');
+              }
+            }
+          }, 180);
+        } else {
+          isListeningRef.current = false;
+          setIsListening(false);
+          setStatusMessage('Could not access mic. Tap shortcuts or type below.');
+        }
       }
     }
   };
 
-  // Text input submit fallback
   const handleTextSubmit = (e) => {
     e.preventDefault();
     if (!textInput.trim()) return;
@@ -470,7 +618,6 @@ export const VoiceAIAgent = ({
           FLOATING AI AGENT TRIGGER (Gold Luxury Glass Capsule)
           ======================================================== */}
       <div className="fixed bottom-5 sm:bottom-7 right-5 sm:right-7 z-50 flex flex-col items-end pointer-events-auto select-none">
-        
         {/* Floating Quick Action Toast */}
         <AnimatePresence>
           {lastAction && (
@@ -525,8 +672,12 @@ export const VoiceAIAgent = ({
             {/* Label & Status */}
             <div className="flex flex-col text-left pr-1">
               <span className="font-mono text-[9px] uppercase tracking-[0.2em] text-[#C8A45C] font-semibold flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#C8A45C] animate-pulse" />
-                AI Agent
+                <span
+                  className={`w-1.5 h-1.5 rounded-full ${
+                    isListening ? 'bg-emerald-400 animate-ping' : 'bg-[#C8A45C] animate-pulse'
+                  }`}
+                />
+                {isListening ? 'Listening' : 'AI Agent'}
               </span>
               <span className="font-mono text-xs font-bold text-[#F2F4F8] tracking-wide">
                 Voice Navigator
@@ -560,8 +711,16 @@ export const VoiceAIAgent = ({
                   <div>
                     <h4 className="font-mono text-xs font-bold text-[#F2F4F8] tracking-wider uppercase flex items-center gap-1.5">
                       AI Voice Navigator
-                      <span className="px-1.5 py-0.2 rounded bg-[#C8A45C]/20 text-[#E5C37A] text-[9px] font-mono">
-                        Active
+                      <span
+                        className={`px-1.5 py-0.2 rounded text-[9px] font-mono ${
+                          isSpeaking
+                            ? 'bg-emerald-500/20 text-emerald-300'
+                            : isListening
+                            ? 'bg-[#C8A45C]/20 text-[#E5C37A]'
+                            : 'bg-white/10 text-[#A7AFBA]'
+                        }`}
+                      >
+                        {isSpeaking ? 'Speaking' : isListening ? 'Live' : 'Paused'}
                       </span>
                     </h4>
                     <span className="font-mono text-[10px] text-[#A7AFBA] block">
@@ -574,9 +733,18 @@ export const VoiceAIAgent = ({
                   {/* Mute Speech Synthesis Audio */}
                   <button
                     type="button"
-                    onClick={() => setIsMuted(!isMuted)}
+                    onClick={() => {
+                      const next = !isMuted;
+                      isMutedRef.current = next;
+                      setIsMuted(next);
+                      if (next) {
+                        window.speechSynthesis?.cancel();
+                        isSpeakingRef.current = false;
+                        setIsSpeaking(false);
+                      }
+                    }}
                     className="w-7 h-7 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center text-[#A7AFBA] hover:text-[#C8A45C] hover:bg-white/10 transition-colors"
-                    title={isMuted ? "Unmute voice responses" : "Mute voice responses"}
+                    title={isMuted ? 'Unmute voice responses' : 'Mute voice responses'}
                   >
                     {isMuted ? <VolumeX size={14} /> : <Volume2 size={14} />}
                   </button>
@@ -620,7 +788,7 @@ export const VoiceAIAgent = ({
                         ? 'bg-gradient-to-br from-[#C8A45C] to-[#997633] text-[#0B0C0F] scale-105 shadow-[0_0_25px_rgba(200,164,92,0.6)]'
                         : 'bg-white/10 text-[#A7AFBA] hover:text-[#F2F4F8] hover:bg-white/15'
                     }`}
-                    title={isListening ? "Click to stop listening" : "Click to speak"}
+                    title={isListening ? 'Click to stop listening' : 'Click to speak'}
                   >
                     {isListening ? (
                       <Mic size={22} className="animate-pulse text-[#0B0C0F]" />
@@ -638,7 +806,7 @@ export const VoiceAIAgent = ({
                         key={i}
                         animate={{ height: [4, h, 4] }}
                         transition={{
-                          duration: 0.55 + (i * 0.08),
+                          duration: 0.55 + i * 0.08,
                           repeat: Infinity,
                           repeatType: 'reverse',
                           ease: 'easeInOut'
@@ -665,6 +833,18 @@ export const VoiceAIAgent = ({
                         "{transcript}"
                       </span>
                     </div>
+                  )}
+                  {pendingLink && (
+                    <a
+                      href={pendingLink.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => setPendingLink(null)}
+                      className="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#C8A45C] text-[#0B0C0F] font-mono text-[11px] font-bold hover:bg-[#E5C37A] transition-colors"
+                    >
+                      <span>{pendingLink.label}</span>
+                      <ExternalLink size={12} />
+                    </a>
                   )}
                 </div>
               </div>
@@ -693,7 +873,10 @@ export const VoiceAIAgent = ({
               </div>
 
               {/* Text Input Fallback Bar */}
-              <form onSubmit={handleTextSubmit} className="relative z-10 flex items-center gap-2 pt-2 border-t border-white/10">
+              <form
+                onSubmit={handleTextSubmit}
+                className="relative z-10 flex items-center gap-2 pt-2 border-t border-white/10"
+              >
                 <div className="relative flex-1">
                   <input
                     ref={inputRef}

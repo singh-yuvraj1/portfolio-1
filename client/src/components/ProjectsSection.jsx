@@ -20,7 +20,7 @@ export const PROJECTS_DATA = [
     tags: ['AI interview', 'ATS Checker', 'Job Portal', 'Aptitude Training'],
     image: hiremindImg,
     github: 'https://github.com/singh-yuvraj1/hiremind-ai-new',
-    live: 'https://hiremind-ai.vercel.app'
+    live: 'https://hiremind-aiy.vercel.app'
   },
   {
     id: 'tasktitan',
@@ -41,7 +41,7 @@ export const PROJECTS_DATA = [
       'Transform any valid, reachable URL into a customizable QR code in seconds. Generate, personalize, and download with ease.',
     tags: ['React', 'Geofencing', 'Live Tracking'],
     image: hungryBitesImg,
-    github: 'https://github.com/deepznavzz/safewalk',
+    github: 'https://github.com/',
     live: 'https://safewalk-y87y.onrender.com/'
   },
   {
@@ -52,7 +52,7 @@ export const PROJECTS_DATA = [
       'Turn data into polished PDF reports in seconds. A powerful tool for generating professional reports from structured data.',
     tags: ['React', 'Node.js', 'PDF', 'Analytics'],
     image: aiAttendImg,
-    github: 'https://github.com/projectsnavadeep/reportgenerator.in',
+    github: 'https://github.com/projectsnavadeep/rin',
     live: 'https://reportgenerator.in'
   },
   {
@@ -63,7 +63,7 @@ export const PROJECTS_DATA = [
       'Capture moments, lock them in time, share the key. An emotional platform for preserving memories digitally.',
     tags: ['Firebase', 'React', 'UX', 'Cloud'],
     image: codeStudioImg,
-    github: 'https://github.com/deepznavzz/timecapsule',
+    github: 'https://github.com/singh-yuvraj1/code-studio',
     live: 'https://digital-time-capsule-ztsp.onrender.com'
   },
   {
@@ -74,8 +74,8 @@ export const PROJECTS_DATA = [
       'Capture moments, lock them in time, share the key. An emotional platform for preserving memories digitally.',
     tags: ['Firebase', 'React', 'UX'],
     image: qrMakerImg,
-    github: 'https://github.com/deepznavzz/timecapsule',
-    live: 'https://digital-time-capsule-ztsp.onrender.com'
+    github: 'https://github.com/singh-yuvraj1/qr_maker',
+    live: 'https://rq-1.vercel.app/'
   },
   {
     id: 'sudukulab',
@@ -85,8 +85,8 @@ export const PROJECTS_DATA = [
       'Capture moments, lock them in time, share the key. An emotional platform for preserving memories digitally.',
     tags: ['Firebase', 'React', 'UX', 'Algorithms'],
     image: sLabImg,
-    github: 'https://github.com/deepznavzz/timecapsule',
-    live: 'https://digital-time-capsule-ztsp.onrender.com'
+    github: 'https://github.com/singh-yuvraj1/sudoku_solver',
+    live: 'https://sudoku-lab.vercel.app/'
   }
 ];
 
