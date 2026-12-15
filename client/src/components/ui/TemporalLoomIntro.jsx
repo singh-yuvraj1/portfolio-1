@@ -99,11 +99,33 @@ export const TemporalLoomIntro = ({
       const width = container.clientWidth || window.innerWidth;
       const height = container.clientHeight || window.innerHeight;
 
+      const getCameraConfig = (w, h) => {
+        const aspect = w / Math.max(1, h);
+        if (aspect < 0.72) {
+          // Mobile portrait: widen FOV & pull Z back so full hourglass + wheel + laser fit inside screen
+          const fov = 56;
+          const halfTan = Math.tan((fov * Math.PI) / 360);
+          const baseZ = Math.min(10.6, Math.max(7.6, 5.1 / (2 * halfTan * Math.max(0.38, aspect))));
+          return { fov, baseZ, camX: -0.45, lookX: -0.3, pointScale: baseZ / 5.45, nebulaScale: 8.4, orbitRadius: baseZ * 0.92 };
+        }
+        if (aspect < 1.2) {
+          // Tablet portrait / square
+          const fov = 50;
+          const halfTan = Math.tan((fov * Math.PI) / 360);
+          const baseZ = Math.min(8.2, Math.max(6.2, 5.8 / (2 * halfTan * aspect)));
+          return { fov, baseZ, camX: -0.4, lookX: -0.22, pointScale: baseZ / 5.45, nebulaScale: 7.4, orbitRadius: baseZ * 0.94 };
+        }
+        // Desktop / landscape
+        return { fov: 46, baseZ: 5.45, camX: -0.32, lookX: -0.1, pointScale: 1.0, nebulaScale: 6.8, orbitRadius: 5.4 };
+      };
+
+      let camCfg = getCameraConfig(width, height);
+
       const scene = new THREE.Scene();
       scene.background = new THREE.Color('#040305');
 
-      const camera = new THREE.PerspectiveCamera(46, width / height, 0.1, 140);
-      camera.position.set(0.0, 0.0, 5.5);
+      const camera = new THREE.PerspectiveCamera(camCfg.fov, width / height, 0.1, 140);
+      camera.position.set(camCfg.camX, 0.0, camCfg.baseZ);
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -111,7 +133,7 @@ export const TemporalLoomIntro = ({
         alpha: false
       });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.75 : 2));
       container.appendChild(renderer.domElement);
 
       const disposables = [];
@@ -124,7 +146,8 @@ export const TemporalLoomIntro = ({
         side: THREE.BackSide,
         depthWrite: false,
         uniforms: {
-          uTime: { value: 0 }
+          uTime: { value: 0 },
+          uNebulaScale: { value: camCfg.nebulaScale }
         },
         vertexShader: `
           varying vec3 vDir;
@@ -135,6 +158,7 @@ export const TemporalLoomIntro = ({
         `,
         fragmentShader: `
           uniform float uTime;
+          uniform float uNebulaScale;
           varying vec3 vDir;
 
           float hash(vec2 p) {
@@ -165,8 +189,7 @@ export const TemporalLoomIntro = ({
           }
 
           void main() {
-            // Scale directional coords by 6.8 so FBM spans rich billowing cloud octaves across view
-            vec2 p = vDir.xy * 6.8;
+            vec2 p = vDir.xy * uNebulaScale;
             vec2 drift = vec2(uTime * 0.035, uTime * 0.015);
 
             float n1 = fbm(p * 0.85 + drift);
@@ -293,7 +316,7 @@ export const TemporalLoomIntro = ({
             pos.y += w1 + w2 * 0.72 + w3 + vSurgeGlow * sin(aAngle) * 0.16 * fanWeight;
             pos.z += w2 - w1 * 0.55 + vSurgeGlow * cos(aAngle) * 0.16 * fanWeight;
 
-            float flowPulse = sin(aProgress * 26.0 - uTime * 6.0 + aSeed * 2.1);
+            float flowPulse = sin(aProgress * 22.0 - uTime * 3.2 + aSeed * 2.1);
             vEnergy = 0.56 + 0.44 * smoothstep(-0.2, 0.9, flowPulse);
 
             gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -383,10 +406,10 @@ export const TemporalLoomIntro = ({
             float rightReach = smoothstep(uBeamHead + 0.85, uBeamHead - 0.35, x);
             float headTip = exp(-pow((x - uBeamHead) * 2.2, 2.0)) * exp(-pow(y * 5.2, 2.0));
 
-            // Continuous high-speed left -> right traveling laser plasma waves & pulse bolts
-            float waveA = 0.5 + 0.5 * sin(x * 3.4 - uTime * 20.0);
-            float waveB = 0.5 + 0.5 * sin(x * 7.8 - uTime * 32.0);
-            float pulseX = mod(uTime * 8.5, 13.0) - 2.2;
+            // Smooth, majestic left -> right traveling laser plasma waves & pulse bolts
+            float waveA = 0.5 + 0.5 * sin(x * 2.6 - uTime * 5.2);
+            float waveB = 0.5 + 0.5 * sin(x * 5.4 - uTime * 8.4);
+            float pulseX = mod(uTime * 3.1, 13.0) - 2.2;
             float bolt = exp(-pow((x - pulseX) * 1.4, 2.0)) * startMask;
 
             // Click/auto surge hyper-bolt racing left -> right
@@ -708,13 +731,15 @@ export const TemporalLoomIntro = ({
         blending: THREE.AdditiveBlending,
         uniforms: {
           uTime: { value: 0 },
-          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
+          uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, width < 768 ? 1.75 : 2) },
+          uPointScale: { value: camCfg.pointScale }
         },
         vertexShader: `
           attribute float aScale;
           attribute float aSeed;
           uniform float uTime;
           uniform float uPixelRatio;
+          uniform float uPointScale;
           varying float vAlpha;
 
           void main() {
@@ -722,7 +747,7 @@ export const TemporalLoomIntro = ({
             pos.y += sin(uTime * 0.45 + aSeed) * 0.05;
 
             vec4 mvPosition = modelViewMatrix * vec4(pos, 1.0);
-            gl_PointSize = aScale * uPixelRatio * (16.0 / -mvPosition.z);
+            gl_PointSize = aScale * uPixelRatio * uPointScale * (16.0 / -mvPosition.z);
             gl_Position = projectionMatrix * mvPosition;
 
             vAlpha = 0.35 + 0.65 * (0.5 + 0.5 * sin(uTime * 2.2 + aSeed));
@@ -748,10 +773,17 @@ export const TemporalLoomIntro = ({
         if (!container || !renderer) return;
         const w = container.clientWidth || window.innerWidth;
         const h = container.clientHeight || window.innerHeight;
-        camera.aspect = w / h;
+        camCfg = getCameraConfig(w, h);
+        camera.fov = camCfg.fov;
+        camera.aspect = w / Math.max(1, h);
         camera.updateProjectionMatrix();
+        const pr = Math.min(window.devicePixelRatio || 1, w < 768 ? 1.75 : 2);
+        renderer.setPixelRatio(pr);
         renderer.setSize(w, h);
-        starMat.uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 2);
+        starMat.uniforms.uPixelRatio.value = pr;
+        starMat.uniforms.uPointScale.value = camCfg.pointScale;
+        skyMat.uniforms.uNebulaScale.value = camCfg.nebulaScale;
+        portMat.size = 0.075 * camCfg.pointScale;
       };
       window.addEventListener('resize', handleResize);
 
@@ -760,25 +792,25 @@ export const TemporalLoomIntro = ({
 
         skyMat.uniforms.uTime.value = elapsed;
         filamentMat.uniforms.uTime.value = elapsed;
-        filamentMat.uniforms.uIntroBuild.value = Math.min(1.18, 0.28 + elapsed / 1.45);
+        filamentMat.uniforms.uIntroBuild.value = Math.min(1.18, 0.25 + elapsed / 2.4);
         beamPlaneMat.uniforms.uTime.value = elapsed;
-        // Fire laser beam left -> right from x=-1.6 out past x=+10.5 over first 1.5s
-        const fireT = Math.min(1.0, Math.max(0.0, (elapsed - 0.15) / 1.45));
-        beamPlaneMat.uniforms.uBeamHead.value = -1.6 + Math.pow(fireT, 0.85) * 12.2;
+        // Slowly & steadily fire laser beam left -> right from x=-1.6 out past x=+10.5 over ~4.0s
+        const fireT = Math.min(1.0, Math.max(0.0, (elapsed - 0.35) / 4.0));
+        beamPlaneMat.uniforms.uBeamHead.value = -1.6 + Math.pow(fireT, 0.92) * 12.2;
         starMat.uniforms.uTime.value = elapsed;
 
-        // Automated dramatic energy surge midway (~3.4s)
-        if (!autoSurgeFiredRef.current && elapsed >= 3.4) {
+        // Automated dramatic energy surge once beam extends (~4.4s)
+        if (!autoSurgeFiredRef.current && elapsed >= 4.4) {
           autoSurgeFiredRef.current = true;
           surgeTriggerRef.current = elapsed;
         }
 
         const timeSinceSurge = elapsed - surgeTriggerRef.current;
-        const isSurging = timeSinceSurge >= 0 && timeSinceSurge < 1.5;
+        const isSurging = timeSinceSurge >= 0 && timeSinceSurge < 2.2;
         if (isSurging) {
-          filamentMat.uniforms.uSurgeProgress.value = (timeSinceSurge / 1.2) * 1.18;
-          beamPlaneMat.uniforms.uSurgeHead.value = -2.2 + (timeSinceSurge / 1.15) * 12.6;
-          beamPlaneMat.uniforms.uSurgeBoost.value = Math.sin((timeSinceSurge / 1.5) * Math.PI);
+          filamentMat.uniforms.uSurgeProgress.value = (timeSinceSurge / 1.8) * 1.18;
+          beamPlaneMat.uniforms.uSurgeHead.value = -2.2 + (timeSinceSurge / 1.95) * 12.6;
+          beamPlaneMat.uniforms.uSurgeBoost.value = Math.sin((timeSinceSurge / 2.2) * Math.PI);
         } else {
           filamentMat.uniforms.uSurgeProgress.value = -1.0;
           beamPlaneMat.uniforms.uSurgeHead.value = -10.0;
@@ -790,17 +822,17 @@ export const TemporalLoomIntro = ({
 
         if (orbitActiveRef.current) {
           const orbitTheta = elapsed * 0.38;
-          const radius = 5.4;
-          camera.position.x = -0.2 + Math.sin(orbitTheta) * radius * 0.55 + currentPointer.x * 0.25;
+          const radius = camCfg.orbitRadius;
+          camera.position.x = camCfg.lookX + Math.sin(orbitTheta) * radius * 0.55 + currentPointer.x * 0.25;
           camera.position.y = 0.25 + Math.sin(orbitTheta * 0.7) * 0.7 - currentPointer.y * 0.2;
           camera.position.z = Math.cos(orbitTheta) * radius;
         } else {
-          const camZ = 5.45 - Math.min(0.42, elapsed * 0.05);
-          camera.position.x = -0.32 + currentPointer.x * 0.35;
-          camera.position.y = -currentPointer.y * 0.22;
+          const camZ = camCfg.baseZ - Math.min(0.45, elapsed * 0.055);
+          camera.position.x = camCfg.camX + currentPointer.x * 0.32;
+          camera.position.y = -currentPointer.y * 0.2;
           camera.position.z = camZ;
         }
-        camera.lookAt(-0.1, 0, 0);
+        camera.lookAt(camCfg.lookX, 0, 0);
 
         latticeGroup.rotation.x += 0.0045;
 
@@ -864,69 +896,71 @@ export const TemporalLoomIntro = ({
         </span>
       </div>
 
-      {/* Bottom-Left Interactive Controls */}
-      <div className="flex flex-wrap items-center gap-3 sm:gap-4 absolute bottom-14 sm:bottom-6 left-5 sm:left-8 z-20 text-[10px] sm:text-[11px] font-mono text-[#A7AFBA]/85">
-        <span className="inline-flex items-center gap-1.5">
-          <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-[#F2F4F8] text-[9px] sm:text-[10px]">
-            CLICK
-          </kbd>
-          send a surge
-        </span>
-        <button
-          type="button"
-          onClick={() => {
-            orbitActiveRef.current = !orbitActiveRef.current;
-            setOrbitActive(orbitActiveRef.current);
-          }}
-          className="inline-flex items-center gap-1.5 hover:text-[#E5C37A] transition-colors"
-        >
-          <kbd
-            className={`px-1.5 py-0.5 rounded border text-[9px] sm:text-[10px] ${
-              orbitActive
-                ? 'bg-[#C8A45C] text-[#0B0C0F] border-[#C8A45C]'
-                : 'bg-white/10 border-white/15 text-[#F2F4F8]'
-            }`}
-          >
-            O
-          </kbd>
-          orbit
-        </button>
-        <button
-          type="button"
-          onClick={() => replayResetRef.current?.()}
-          className="inline-flex items-center gap-1.5 hover:text-[#E5C37A] transition-colors"
-        >
-          <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-[#F2F4F8] text-[9px] sm:text-[10px]">
-            R
-          </kbd>
-          replay
-        </button>
-      </div>
-
-      {/* Bottom Center Progress Bar */}
-      <div className="pointer-events-none absolute bottom-7 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
-        <div className="w-40 sm:w-52 h-[2px] rounded-full bg-white/10 overflow-hidden">
-          <div
-            key={progressKey}
-            className="w-full h-full bg-gradient-to-r from-[#C8A45C]/50 via-[#FFF4DC] to-[#C8A45C]/50 origin-left"
-            style={{
-              transform: 'scaleX(0)',
-              animation: `loomProgress ${durationMs}ms linear forwards`
+      {/* Bottom Responsive Controls, Progress Bar & Skip */}
+      <div className="pointer-events-none absolute bottom-5 sm:bottom-6 inset-x-4 sm:inset-x-8 z-20 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        {/* Interactive Controls */}
+        <div className="pointer-events-auto flex items-center justify-center sm:justify-start gap-3 sm:gap-4 text-[10px] sm:text-[11px] font-mono text-[#A7AFBA]/85">
+          <span className="inline-flex items-center gap-1.5">
+            <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-[#F2F4F8] text-[9px] sm:text-[10px]">
+              TAP / CLICK
+            </kbd>
+            surge
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              orbitActiveRef.current = !orbitActiveRef.current;
+              setOrbitActive(orbitActiveRef.current);
             }}
-          />
+            className="inline-flex items-center gap-1.5 hover:text-[#E5C37A] transition-colors"
+          >
+            <kbd
+              className={`px-1.5 py-0.5 rounded border text-[9px] sm:text-[10px] ${
+                orbitActive
+                  ? 'bg-[#C8A45C] text-[#0B0C0F] border-[#C8A45C]'
+                  : 'bg-white/10 border-white/15 text-[#F2F4F8]'
+              }`}
+            >
+              O
+            </kbd>
+            orbit
+          </button>
+          <button
+            type="button"
+            onClick={() => replayResetRef.current?.()}
+            className="inline-flex items-center gap-1.5 hover:text-[#E5C37A] transition-colors"
+          >
+            <kbd className="px-1.5 py-0.5 rounded bg-white/10 border border-white/15 text-[#F2F4F8] text-[9px] sm:text-[10px]">
+              R
+            </kbd>
+            replay
+          </button>
+        </div>
+
+        {/* Bottom Row on Mobile / Centered + Right on Desktop */}
+        <div className="flex items-center justify-between sm:justify-end gap-4 sm:contents">
+          <div className="sm:absolute sm:left-1/2 sm:-translate-x-1/2 flex-1 sm:flex-initial max-w-[200px] sm:w-52 h-[2px] rounded-full bg-white/10 overflow-hidden">
+            <div
+              key={progressKey}
+              className="w-full h-full bg-gradient-to-r from-[#C8A45C]/50 via-[#FFF4DC] to-[#C8A45C]/50 origin-left"
+              style={{
+                transform: 'scaleX(0)',
+                animation: `loomProgress ${durationMs}ms linear forwards`
+              }}
+            />
+          </div>
+
+          {onSkip && (
+            <button
+              type="button"
+              onClick={onSkip}
+              className="pointer-events-auto font-mono text-[11px] tracking-[0.15em] uppercase text-[#F2F4F8]/75 hover:text-[#E5C37A] transition-colors duration-300 shrink-0"
+            >
+              Skip &rarr;
+            </button>
+          )}
         </div>
       </div>
-
-      {/* Skip to Quote */}
-      {onSkip && (
-        <button
-          type="button"
-          onClick={onSkip}
-          className="absolute bottom-6 right-6 z-20 font-mono text-[11px] tracking-[0.15em] uppercase text-[#F2F4F8]/70 hover:text-[#E5C37A] transition-colors duration-300"
-        >
-          Skip &rarr;
-        </button>
-      )}
     </div>
   );
 };

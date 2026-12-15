@@ -139,9 +139,22 @@ export const WovenClothQuote = () => {
 
       const scene = new THREE.Scene();
 
+      const COLS = 40;
+      const ROWS = 26;
+      const CLOTH_W = 4.65;
+      const CLOTH_H = 3.02;
+      const restX = CLOTH_W / COLS;
+      const restY = CLOTH_H / ROWS;
+      const restDiag = Math.hypot(restX, restY);
+
       const camera = new THREE.PerspectiveCamera(38, width / height, 0.1, 50);
-      const getCamZ = (aspect) => (aspect < 0.8 ? 8.2 : aspect < 1.2 ? 6.6 : 5.4);
-      camera.position.set(0, -0.05, getCamZ(width / height));
+      const getCamZ = (aspect) => {
+        const halfTan = Math.tan((38 * Math.PI) / 360);
+        const zForHeight = (CLOTH_H * 1.12) / (2 * halfTan);
+        const zForWidth = (CLOTH_W * 1.14) / (2 * halfTan * Math.max(0.45, aspect));
+        return Math.max(zForHeight, zForWidth);
+      };
+      camera.position.set(0, -0.08, getCamZ(width / height));
 
       renderer = new THREE.WebGLRenderer({
         antialias: true,
@@ -168,13 +181,6 @@ export const WovenClothQuote = () => {
       // ========================================================
       // VERLET CLOTH GRID SIMULATION
       // ========================================================
-      const COLS = 40;
-      const ROWS = 26;
-      const CLOTH_W = 4.35;
-      const CLOTH_H = 2.88;
-      const restX = CLOTH_W / COLS;
-      const restY = CLOTH_H / ROWS;
-      const restDiag = Math.hypot(restX, restY);
 
       const geometry = new THREE.PlaneGeometry(CLOTH_W, CLOTH_H, COLS, ROWS);
       const posAttr = geometry.attributes.position;
@@ -380,7 +386,7 @@ export const WovenClothQuote = () => {
   return (
     <div
       ref={mountRef}
-      className="relative w-full h-[58vh] min-h-[360px] max-h-[620px] flex items-center justify-center"
+      className="relative w-full h-[76vh] min-h-[440px] max-h-[820px] flex items-center justify-center"
       aria-label="“A developer who knows how to build, not just those who know how to code” — S. Yuvraj Singh"
     />
   );

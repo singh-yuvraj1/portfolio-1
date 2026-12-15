@@ -392,12 +392,12 @@ function App() {
           {/* Warm Gallery Ambient Spotlight Behind Cloth */}
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[75vw] max-w-[680px] h-[340px] rounded-full bg-[#C8A45C]/12 blur-[140px] pointer-events-none" />
 
-          <div className="preloader-content relative z-10 w-full max-w-5xl mx-auto flex flex-col items-center text-center">
+          <div className="preloader-content relative z-10 w-full max-w-7xl mx-auto flex flex-col items-center text-center">
             {/* 3D Simulated Woven Linen Cloth with Georgia Serif Quotation */}
             <WovenClothQuote />
 
             {/* Minimal Elegant Timer / Progress Bar */}
-            <div className="preloader-progress-track w-40 sm:w-52 h-[2px] bg-[rgba(242,244,248,0.1)] rounded-full mt-4 overflow-hidden">
+            <div className="preloader-progress-track w-44 sm:w-56 h-[2px] bg-[rgba(242,244,248,0.1)] rounded-full mt-2 overflow-hidden">
               <div className="preloader-progress w-full h-full bg-gradient-to-r from-[#8E1E24]/70 via-[#E8C87C] to-[#8E1E24]/70 origin-left" />
             </div>
           </div>
