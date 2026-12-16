@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 import AnimatedHeading from './ui/AnimatedHeading';
 
-// Category data with 4 certificates each (total 20 certificates)
+// Category data across 5 curated credential tracks
 const CERTIFICATION_CATEGORIES = [
   {
     id: 'hackathon',
@@ -40,9 +40,23 @@ const CERTIFICATION_CATEGORIES = [
         credentialId: '967EDEB51961331EEA091E4E',
         credentialUrl: 'https://www.sih.gov.in/',
         type: 'Top 30%',
+        image: '/cert_pics/open_ai.jpeg',
         description:
-          'Selected as top finalist in nation-wide innovation hackathon for building an AI-powered Task Management system.',
+          'Finished in the top 30% of 2,989 participants in the OpenAI Codex Hackathon for building an AI-powered Task Management system.',
         skills: ['AI / KAI AI', 'Express', 'React', 'Problem Solving']
+      },
+      {
+        id: 'hack-web-blitz',
+        title: 'Meta PyTorch OpenEnv Hackathon',
+        issuer: 'Scaler School of Technology * Unstop',
+        date: '2025',
+        credentialId: 'METAPYT-OPENV-8752',
+        credentialUrl: 'https://github.com/singh-yuvraj1',
+        type: 'Participation',
+        image: '/cert_pics/open_env.jpeg',
+        description:
+          'Participated in the Meta PyTorch OpenEnv Hackathon x Scaler School of Technology, building a pandemic report generator using ML.',
+        skills: ['Machine Learning', 'PyTorch', 'Frontend', 'Backend']
       },
       {
         id: 'hack-innovatex',
@@ -67,18 +81,6 @@ const CERTIFICATION_CATEGORIES = [
         description:
           'Engineered HireMind-AI, an intelligent ATS & interview simulation platform that prepares students for modern engineering hiring loops.',
         skills: ['NLP', 'React', 'Node.js', 'Tailwind CSS']
-      },
-      {
-        id: 'hack-web-blitz',
-        title: 'Meta PyTorch openEnv Hackathon ',
-        issuer: 'Scaler School of technology * Unstop',
-        date: '2025',
-        credentialId: 'METAPYT-OPENV-8752',
-        credentialUrl: 'https://github.com/singh-yuvraj1',
-        type: 'Top 30%',
-        description:
-          'A hackathon participation where i have build pandemic report generator using ML.',
-        skills: ['Machine Learning', 'Frontend', 'Backend']
       }
     ]
   },
@@ -154,15 +156,55 @@ const CERTIFICATION_CATEGORIES = [
     certificates: [
       {
         id: 'gfg-rank1',
-        title: 'Javasciprt Mastery',
+        title: 'JavaScript Programming Course',
         issuer: 'GeeksforGeeks',
         date: '2026',
-        credentialId: 'GFG-INST-RIMT-R1',
-        credentialUrl: 'https://www.geeksforgeeks.org/',
-        type: 'Master Badge',
+        credentialId: 'GFG-JS-CDDBD304',
+        credentialUrl: 'https://media.geeksforgeeks.org/courses/certificates/cdbbd30473765854aa5b10af6c105d4.pdf',
+        type: 'Course Completion',
+        image: '/cert_pics/javascript_gfg.jpg',
         description:
-          'Achieved #1 ranking across the entire university campus on GeeksforGeeks for overall coding score, contest performances, and problems solved.',
-        skills: ['Algorithms', 'Data Structures', 'Competitive Coding']
+          'Completed the self-paced JavaScript Programming Course on GeeksforGeeks covering ES6+, asynchronous patterns, DOM engineering, and problem solving.',
+        skills: ['JavaScript', 'ES6+', 'Async Programming', 'Problem Solving']
+      },
+      {
+        id: 'gfg-python',
+        title: 'Python Programming Course',
+        issuer: 'GeeksforGeeks',
+        date: '2026',
+        credentialId: '1abd8cada2c5a1d600809c25d4a61f18',
+        credentialUrl: 'https://media.geeksforgeeks.org/courses/certificates/1abd8cada2c5a1d600809c25d4a61f18.pdf',
+        type: 'Course Completion',
+        image: '/cert_pics/python-programming.jpeg',
+        description:
+          'Completed the self-paced Python Programming Course on GeeksforGeeks covering Python fundamentals, OOP, modules, and algorithmic problem solving.',
+        skills: ['Python', 'OOP', 'Data Structures', 'Scripting']
+      },
+      {
+        id: 'gfg-sql',
+        title: 'SQL Mastery for Data Science',
+        issuer: 'GeeksforGeeks',
+        date: '2026',
+        credentialId: 'a863c7627adf61ed1950b1f35804aa6f',
+        credentialUrl: 'https://media.geeksforgeeks.org/courses/certificates/a863c7627adf61ed1950b1f35804aa6f.pdf',
+        type: 'Course Completion',
+        image: '/cert_pics/sql_mastery.jpg',
+        description:
+          'Completed SQL Mastery for Data Science: Unlocking Data Insights, focusing on joins, subqueries, aggregations, and analytical data workflows.',
+        skills: ['SQL', 'Data Science', 'Relational Databases', 'Query Optimization']
+      },
+      {
+        id: 'gfg-soft-skills',
+        title: 'Soft Skills & Professional Training',
+        issuer: 'GeeksforGeeks',
+        date: '2026',
+        credentialId: '8a9983146b1a4c911992bee4655814cb',
+        credentialUrl: 'https://media.geeksforgeeks.org/courses/certificates/8a9983146b1a4c911992bee4655814cb.pdf',
+        type: 'Course Completion',
+        image: '/cert_pics/soft_skills.jpeg',
+        description:
+          'Completed the Soft Skills Course Online - Complete Professional Development Training covering executive communication, leadership, and team collaboration.',
+        skills: ['Communication', 'Leadership', 'Collaboration', 'Professionalism']
       },
       {
         id: 'gfg-160',
@@ -190,7 +232,7 @@ const CERTIFICATION_CATEGORIES = [
       },
       {
         id: 'lc-streak',
-        title: ' Data Structures and Algorithms Mastery',
+        title: 'Data Structures and Algorithms Mastery',
         issuer: 'GeeksforGeeks',
         date: '2026',
         credentialId: 'GFG-DSA-50D-GOLD',
@@ -200,17 +242,16 @@ const CERTIFICATION_CATEGORIES = [
           'Consistently tackled Medium/Hard algorithmic challenges, optimizing time and space complexity across high-frequency interview questions.',
         skills: ['Arrays', 'Hashmaps', 'Sorting', 'Binary Search', 'Sliding Window', 'Two Pointers']
       },
-      
       {
         id: 'hr-gold',
-        title: 'DSA project Based Learning',
+        title: 'DSA Project Based Learning',
         issuer: 'GeeksforGeeks',
         date: '2026',
         credentialId: 'GFG-PBL-2026',
         credentialUrl: 'https://www.geeksforgeeks.org/',
         type: '5-Star Gold Badge',
         description:
-          'Earned the highest 5-star gold proficiency badge in core problem solving and algorithm analysis on HackerRank.',
+          'Applied core problem solving and algorithm analysis in project-based DSA workflows on GeeksforGeeks.',
         skills: ['Backtracking', 'Trie', 'Greedy Algorithms', 'Graph']
       }
     ]
@@ -223,103 +264,120 @@ const CERTIFICATION_CATEGORIES = [
     highlight: 'Production Standards',
     color: '#C8A45C',
     description:
-      'Enterprise web architecture, responsive modern design systems, REST API integration, and cloud deployment pipelines.',
+      'Enterprise web architecture, database systems, engineering workshops, and national technical competitions.',
     certificates: [
+      {
+        id: 'mongodb-overview',
+        title: 'MongoDB Overview: Core Concepts & Architecture',
+        issuer: 'MongoDB',
+        date: 'Jun 2026',
+        credentialId: '3c4bec00-602c-4f05-92ee-0005db39d28d',
+        credentialUrl: 'https://www.credly.com/badges/3c4bec00-602c-4f05-92ee-0005db39d28d',
+        type: 'Verified Skill',
+        image: '/cert_pics/mongo_db.jpeg',
+        description:
+          'Proof of completion issued by MongoDB for mastering core NoSQL document concepts, schema architecture, indexing, and data modeling.',
+        skills: ['MongoDB', 'NoSQL Architecture', 'Document Modeling', 'Indexing']
+      },
+      {
+        id: 'meta-frontend',
+        title: 'Career Guidance on GATE Session',
+        issuer: 'GeeksforGeeks Campus Body',
+        date: '2025',
+        credentialId: 'GATE-CAREER-GUIDANCE-2025',
+        credentialUrl: 'https://www.geeksforgeeks.org/',
+        type: 'Workshop',
+        image: '/cert_pics/gate_y.jpeg',
+        description:
+          'Participated in the Career Guidance on GATE Session hosted by the GeeksforGeeks Campus Body for structured GATE CSE preparation.',
+        skills: ['GATE CSE', 'Core CS Fundamentals', 'Exam Strategy']
+      },
+      {
+        id: 'postman-expert',
+        title: "QuizOff 2026: India's Biggest AI Quiz",
+        issuer: 'Unstop * CampusCrew',
+        date: 'Jul 2026',
+        credentialId: 'QUIZOFF-2026-1092',
+        credentialUrl: 'https://unstop.com/',
+        type: 'Quiz Participation',
+        image: '/cert_pics/cc_quiz.jpeg',
+        description:
+          'Participated in QuizOff 2026 organized by Unstop and CampusCrew, testing applied knowledge across modern AI and computing trends.',
+        skills: ['Artificial Intelligence', 'CS Trends', 'Analytical Speed']
+      },
       {
         id: 'cloud-aws',
         title: 'QuizVerse 2026',
         issuer: 'Unstop * TechVerse Solutions',
         date: '2026',
         credentialId: 'QUIZVERSE-2026-1092',
-        credentialUrl: 'https://aws.amazon.com/certification/',
+        credentialUrl: 'https://unstop.com/',
         type: 'Quiz Participation',
         description:
           'Competed in a quiz on the latest updates in Computer Science and Information Technology among lakhs of students.',
         skills: ['Technology Trends', 'Cloud Architecture', 'Innovation']
       },
       {
-        id: 'meta-frontend',
-        title: 'GATE Carrer Guidance',
-        issuer: 'GeeksforGeeks',
-        date: '2025',
-        credentialId: 'GATE-CAREER-GUIDANCE-2025',
-        credentialUrl: 'https://coursera.org',
-        type: 'GATE Guidance',
-        description:
-          'Got guidance from experts of GeeksforGeeks on GATE prepation',
-        skills: ['GATE 2026 Preparation Guidance session']
-      },
-      {
         id: 'fcc-fullstack',
         title: 'Fund My Crazy Grand Ideation Night',
         issuer: 'Google * CampusCrew',
         date: '2026',
-        credentialId: '',
+        credentialId: 'GMN-IDEATION-2026',
         credentialUrl: 'https://www.freecodecamp.org',
-        type: 'Google Gemini Fundings',
+        type: 'Google Gemini Pitch',
         description:
-          'Participated in the ideation night, where I presented my idea to the judges of Google Gemini.',
+          'Participated in the ideation night, presenting product architecture and AI workflows to the judges of Google Gemini.',
         skills: ['Google Gemini AI', 'Problem Solving', 'Presentation Skills']
-      },
-      {
-        id: 'postman-expert',
-        title: 'QuizOff 2026',
-        issuer: 'Unstop * CampusCrew',
-        date: '2026',
-        credentialId: 'QUIZOFF-2026-1092',
-        credentialUrl: 'https://badgr.com',
-        type: 'Quiz Participation',
-        description:
-          'Participated in the quiz, where I got to learn about the latest trends in Computer Science and Information Technology.',
-        skills: [' Quizzer', 'Computer Science Trends', 'Information Technology Trends']
       }
     ]
   },
   {
     id: 'ai-ml',
-    title: 'Claude',
+    title: 'Claude & AI',
     badge: 'Next-Gen Intelligence',
     icon: Brain,
     highlight: 'Applied AI & Models',
     color: '#A78BFA',
     description:
-      'Neural networks, generative AI pipelines, prompt engineering, and integrating intelligent LLM layers into web applications.',
+      'Neural networks, Anthropic Claude fluency, multi-agent subagent orchestration, and prompt engineering.',
     certificates: [
       {
-        id: 'dl-ai-ml',
-        title: 'AI Fluency: Framework and Foundations',
-        issuer: 'Claude',
-        date: '2025',
-        credentialId: 'DLAI-ML-STANFORD-9210',
-        credentialUrl: 'https://www.deeplearning.ai/',
-        type: 'Specialization Honor',
+        id: 'kaggle-champ',
+        title: 'AI Fluency for Students',
+        issuer: 'Anthropic',
+        date: 'May 2026',
+        credentialId: 'ANTHROPIC-AI-STU-2026',
+        credentialUrl: 'https://www.anthropic.com/',
+        type: 'Course Completion',
+        image: '/cert_pics/AiStudent.jpg',
         description:
-          'Learned about AI frameworks and Foundations, Taught by claude.',
-        skills: ['Claude Ai','Foundations','Frameworks']
+          'Completed Anthropic AI Fluency for Students (in collaboration with UCC, Ringling College, HEA, and National Forum) covering responsible and effective AI usage.',
+        skills: ['Claude AI', 'AI Fluency', 'Critical Evaluation']
       },
       {
         id: 'google-genai',
         title: 'Introduction to Subagents',
-        issuer: 'Claude',
-        date: '2025',
-        credentialId: 'GCLOUD-GENAI-SKILL-441',
-        credentialUrl: 'https://cloud.google.com/training',
-        type: 'Skill Badge',
+        issuer: 'Anthropic',
+        date: '2026',
+        credentialId: 'ANTHROPIC-SUBAGENTS-2026',
+        credentialUrl: 'https://www.anthropic.com/',
+        type: 'Skill Certificate',
+        image: '/cert_pics/Intro_subagents.jpg',
         description:
-          'Learned about Subagents and how to use them.',
-        skills: ['Subagents', 'Claude Ai']
+          'Completed Anthropic Introduction to Subagents, learning multi-agent task delegation, context isolation, and specialized agent orchestration.',
+        skills: ['Subagents', 'Agentic Workflows', 'Claude AI']
       },
       {
-        id: 'kaggle-champ',
-        title: 'AI fluency for Students',
-        issuer: 'Claude',
+        id: 'dl-ai-ml',
+        title: 'AI Fluency: Framework and Foundations',
+        issuer: 'Anthropic / Claude',
         date: '2025',
-        credentialId: 'KAGGLE-PY-DS-CERT-832',
-        credentialUrl: 'https://www.kaggle.com',
-        type: 'Competency Certified',
+        credentialId: 'DLAI-ML-STANFORD-9210',
+        credentialUrl: 'https://www.anthropic.com/',
+        type: 'Specialization Honor',
         description:
-          'Completed claude Fluency for Students.',
-        skills: ['Claude Ai']
+          'Learned core AI frameworks and foundations for building dependable LLM-powered software.',
+        skills: ['Claude AI', 'Foundations', 'Frameworks']
       },
       {
         id: 'ai-prompt-eng',
@@ -382,7 +440,7 @@ const CertificateModal = ({ certificate, category, onClose }) => {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.94, y: 16 }}
         transition={{ type: 'spring', damping: 28, stiffness: 360 }}
-        className="relative w-full max-w-2xl card-glass rounded-2xl border border-[rgba(200,164,92,0.35)] p-6 sm:p-8 shadow-2xl shadow-black/80 overflow-hidden"
+        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto card-glass rounded-2xl border border-[rgba(200,164,92,0.35)] p-5 sm:p-8 shadow-2xl shadow-black/80"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -396,7 +454,7 @@ const CertificateModal = ({ certificate, category, onClose }) => {
           type="button"
           onClick={onClose}
           aria-label="Close modal"
-          className="absolute top-5 right-5 w-9 h-9 rounded-full border border-[rgba(242,244,248,0.12)] flex items-center justify-center text-[#A7AFBA] hover:text-[#F2F4F8] hover:border-[#C8A45C] transition-colors bg-[rgba(11,12,15,0.6)]"
+          className="absolute top-5 right-5 z-10 w-9 h-9 rounded-full border border-[rgba(242,244,248,0.12)] flex items-center justify-center text-[#A7AFBA] hover:text-[#F2F4F8] hover:border-[#C8A45C] transition-colors bg-[rgba(11,12,15,0.6)]"
         >
           <X size={18} />
         </button>
@@ -419,6 +477,16 @@ const CertificateModal = ({ certificate, category, onClose }) => {
           <Building size={15} />
           <span>{certificate.issuer}</span>
         </div>
+
+        {certificate.image && (
+          <div className="mt-5 w-full rounded-xl overflow-hidden border border-[rgba(200,164,92,0.3)] bg-[#090A0D]">
+            <img
+              src={certificate.image}
+              alt={`${certificate.title} certificate`}
+              className="w-full h-auto block"
+            />
+          </div>
+        )}
 
         <p className="mt-5 text-[#A7AFBA] text-sm sm:text-base leading-relaxed">
           {certificate.description}
@@ -848,8 +916,8 @@ export const CertificationsSection = ({ sectionRef }) => {
                       </p>
                     </div>
 
-                    {/* 4 Interactive Credential Rows */}
-                    <div className="my-4 space-y-2.5 sm:space-y-3 overflow-y-auto pr-1">
+                    {/* Interactive Credential Rows */}
+                    <div className="flex-1 min-h-0 my-4 space-y-2.5 sm:space-y-3 overflow-y-auto pr-1">
                       {category.certificates.map((cert) => (
                         <button
                           key={cert.id}
@@ -859,16 +927,27 @@ export const CertificationsSection = ({ sectionRef }) => {
                             e.stopPropagation();
                             handleOpenModal(cert, category);
                           }}
-                          className="w-full text-left p-3.5 sm:p-4 rounded-2xl border border-[rgba(242,244,248,0.08)] bg-[rgba(11,12,15,0.55)] hover:bg-[rgba(200,164,92,0.08)] hover:border-[#C8A45C]/45 transition-all duration-200 flex items-center justify-between group/cert"
+                          className="w-full text-left p-3 sm:p-3.5 rounded-2xl border border-[rgba(242,244,248,0.08)] bg-[rgba(11,12,15,0.55)] hover:bg-[rgba(200,164,92,0.08)] hover:border-[#C8A45C]/45 transition-all duration-200 flex items-center justify-between group/cert"
                         >
                           <div className="flex items-center gap-3 min-w-0 pr-3">
-                            <span
-                              className="w-2 h-2 rounded-full shrink-0 group-hover/cert:scale-125 transition-transform"
-                              style={{
-                                backgroundColor: category.color || '#C8A45C',
-                                boxShadow: `0 0 8px ${category.color || '#C8A45C'}`
-                              }}
-                            />
+                            {cert.image ? (
+                              <div className="w-16 sm:w-20 aspect-[7/5] rounded-lg overflow-hidden border border-[rgba(200,164,92,0.3)] bg-[#090A0D] shrink-0 group-hover/cert:border-[#C8A45C] transition-colors">
+                                <img
+                                  src={cert.image}
+                                  alt={cert.title}
+                                  loading="lazy"
+                                  className="w-full h-full object-cover"
+                                />
+                              </div>
+                            ) : (
+                              <span
+                                className="w-2 h-2 rounded-full shrink-0 group-hover/cert:scale-125 transition-transform"
+                                style={{
+                                  backgroundColor: category.color || '#C8A45C',
+                                  boxShadow: `0 0 8px ${category.color || '#C8A45C'}`
+                                }}
+                              />
+                            )}
                             <div className="min-w-0">
                               <p className="text-xs sm:text-sm lg:text-[15px] font-semibold text-[#F2F4F8] group-hover/cert:text-[#C8A45C] transition-colors truncate">
                                 {cert.title}
@@ -959,6 +1038,56 @@ export const CertificationsSection = ({ sectionRef }) => {
                 </button>
               );
             })}
+          </div>
+        </div>
+
+        {/* Visual Certificate Archive Grid */}
+        <div className="w-full mt-12">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+            <div className="flex items-center gap-2.5">
+              <span className="w-2 h-2 rounded-full bg-[#C8A45C]" />
+              <h3 className="font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-[#E5C37A]">
+                Certificate Gallery
+              </h3>
+            </div>
+            <span className="font-mono text-[11px] text-[#A7AFBA]">
+              Click any certificate to inspect &amp; verify
+            </span>
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+            {categories.flatMap((cat, catIdx) =>
+              cat.certificates
+                .filter((cert) => Boolean(cert.image))
+                .map((cert) => (
+                  <button
+                    key={`gallery-${cert.id}`}
+                    type="button"
+                    onClick={() => {
+                      setActiveIndex(catIdx);
+                      handleOpenModal(cert, cat);
+                    }}
+                    className="group text-left rounded-2xl border border-[rgba(242,244,248,0.1)] bg-[#111419] hover:border-[#C8A45C]/55 hover:bg-[#161A21] transition-all duration-200 overflow-hidden flex flex-col shadow-lg shadow-black/40"
+                  >
+                    <div className="w-full aspect-[7/5] bg-[#090A0D] overflow-hidden border-b border-[rgba(242,244,248,0.06)]">
+                      <img
+                        src={cert.image}
+                        alt={cert.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="p-2.5 sm:p-3">
+                      <p className="text-xs font-semibold text-[#F2F4F8] group-hover:text-[#C8A45C] transition-colors truncate">
+                        {cert.title}
+                      </p>
+                      <p className="text-[10px] font-mono text-[#A7AFBA] mt-0.5 truncate">
+                        {cert.issuer}
+                      </p>
+                    </div>
+                  </button>
+                ))
+            )}
           </div>
         </div>
       </div>
