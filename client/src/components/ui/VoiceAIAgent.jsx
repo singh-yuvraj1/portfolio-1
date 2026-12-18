@@ -339,11 +339,7 @@ export const VoiceAIAgent = ({
         raw.includes('begin') ||
         raw.includes('back to top')
       ) {
-        if (heroRef && heroRef.current) {
-          heroRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        } else {
-          window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
         setPendingLink(null);
         setStatusMessage('Scrolled to Top');
         showActionToast('Scrolled to Top');

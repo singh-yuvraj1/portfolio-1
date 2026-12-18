@@ -80,7 +80,11 @@ export const LiquidGlassNavbar = ({
     // Trigger the falling jelly water droplet from the clicked element
     triggerWaterDroplet(e.currentTarget);
 
-    item.ref?.current?.scrollIntoView({ behavior: 'smooth' });
+    if (item.id === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      item.ref?.current?.scrollIntoView({ behavior: 'smooth' });
+    }
 
     setTimeout(() => {
       isUserClicking.current = false;
@@ -91,6 +95,11 @@ export const LiquidGlassNavbar = ({
   useEffect(() => {
     const handleScroll = () => {
       if (isUserClicking.current) return;
+
+      if (window.scrollY < 100) {
+        setActiveTab('home');
+        return;
+      }
 
       const scrollPosition = window.scrollY + window.innerHeight * 0.35;
 
@@ -106,7 +115,7 @@ export const LiquidGlassNavbar = ({
       for (const section of sections) {
         const el = section.ref?.current;
         if (el) {
-          const top = el.offsetTop;
+          const top = el.getBoundingClientRect().top + window.scrollY;
           if (scrollPosition >= top) {
             setActiveTab(section.id);
             break;

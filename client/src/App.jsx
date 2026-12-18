@@ -58,6 +58,10 @@ function App() {
   const glitterRef = useRef(null);
 
   const scrollToSection = (ref) => {
+    if (ref === heroRef) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
     ref.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -234,48 +238,118 @@ function App() {
     };
   }, []);
 
-  // Hero animations
+  // Hero animations (runs once preloader reveals portfolio)
   useEffect(() => {
     if (!isLoaded) return; // Wait until preloader finishes
 
+    let cleanupParallax = null;
+
     const ctx = gsap.context(() => {
-      // Hero entrance animation – cinematic & smooth
-      const heroTl = gsap.timeline({ delay: 0.1 }); // Reduced delay since preloader slide takes time
+      // Refresh ScrollTrigger measurements cleanly after curtain reveal
+      setTimeout(() => ScrollTrigger.refresh(), 120);
 
-      heroTl.fromTo('.hero-bg',
-        { scale: 1.12, opacity: 0 },
-        { scale: 1, opacity: 1, duration: 1.6, ease: 'power2.out' }
-      );
+      // Cinematic staggered landing entrance
+      const heroTl = gsap.timeline({ delay: 0.08 });
 
-      heroTl.fromTo('.hero-description',
-        { y: 24, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out' },
-        '-=0.8'
-      );
+      heroTl
+        .fromTo(
+          '.hero-bg',
+          { scale: 1.12, opacity: 0 },
+          { scale: 1, opacity: 1, duration: 1.5, ease: 'power2.out' }
+        )
+        .fromTo(
+          '.top-hud-pill',
+          { y: -22, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.75, stagger: 0.1, ease: 'power3.out' },
+          '-=1.15'
+        )
+        .fromTo(
+          '.hero-eyebrow',
+          { y: 18, opacity: 0, filter: 'blur(6px)' },
+          { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.75, ease: 'power3.out' },
+          '-=1.0'
+        )
+        .fromTo(
+          '.hero-headline-inner',
+          { y: 38, opacity: 0, filter: 'blur(6px)' },
+          { y: 0, opacity: 1, filter: 'blur(0px)', duration: 0.95, ease: 'power3.out' },
+          '-=0.75'
+        )
+        .fromTo(
+          '.hero-description',
+          { y: 24, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.85, ease: 'power2.out' },
+          '-=0.65'
+        )
+        .fromTo(
+          '.hero-cta > *',
+          { y: 26, opacity: 0, scale: 0.95 },
+          {
+            y: 0,
+            opacity: 1,
+            scale: 1,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: 'back.out(1.4)'
+          },
+          '-=0.55'
+        )
+        .fromTo(
+          '.hero-card',
+          { x: 90, opacity: 0, rotate: 2.5 },
+          { x: 0, opacity: 1, rotate: 0, duration: 1.05, ease: 'power3.out' },
+          '-=0.75'
+        )
+        .fromTo(
+          '.hero-microcopy',
+          { y: 14, opacity: 0 },
+          { y: 0, opacity: 1, duration: 0.65, ease: 'power2.out' },
+          '-=0.45'
+        )
+        .fromTo(
+          '.scroll-cue',
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, duration: 0.6, ease: 'power1.out' },
+          '-=0.35'
+        );
 
-      heroTl.fromTo('.hero-card',
-        { x: 120, opacity: 0, rotate: 3 },
-        { x: 0, opacity: 1, rotate: 0, duration: 1.2, ease: 'power3.out' },
-        '-=0.7'
-      );
+      // Gentle idle levitation on inner floating card (independent of ScrollTrigger exit)
+      gsap.to('.hero-card-float', {
+        y: -7,
+        duration: 3.1,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
 
-      heroTl.fromTo('.hero-cta',
-        { y: 40, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.9, ease: 'power2.out' },
-        '-=0.5'
-      );
+      // Interactive pointer depth parallax on desktop
+      if (window.matchMedia('(pointer: fine)').matches && heroRef.current) {
+        const bgX = gsap.quickTo('.hero-parallax-bg', 'x', { duration: 0.9, ease: 'power3.out' });
+        const bgY = gsap.quickTo('.hero-parallax-bg', 'y', { duration: 0.9, ease: 'power3.out' });
+        const cardX = gsap.quickTo('.hero-card-float', 'x', { duration: 0.7, ease: 'power3.out' });
 
-      heroTl.fromTo('.hero-microcopy',
-        { opacity: 0 },
-        { opacity: 1, duration: 0.7, ease: 'power1.out' },
-        '-=0.3'
-      );
+        const handlePointerMove = (e) => {
+          const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+          const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+          bgX(nx * -14);
+          bgY(ny * -10);
+          cardX(nx * 10);
+        };
 
-      heroTl.fromTo('.scroll-cue',
-        { opacity: 0, y: 10 },
-        { opacity: 1, y: 0, duration: 0.6, ease: 'power1.out' },
-        '-=0.2'
-      );
+        const handlePointerLeave = () => {
+          bgX(0);
+          bgY(0);
+          cardX(0);
+        };
+
+        const heroEl = heroRef.current;
+        heroEl.addEventListener('pointermove', handlePointerMove);
+        heroEl.addEventListener('pointerleave', handlePointerLeave);
+        cleanupParallax = () => {
+          heroEl.removeEventListener('pointermove', handlePointerMove);
+          heroEl.removeEventListener('pointerleave', handlePointerLeave);
+        };
+      }
 
       // Hero scroll animation
       ScrollTrigger.create({
@@ -305,6 +379,11 @@ function App() {
               scale: 1 + 0.06 * exitProgress,
               y: -6 * exitProgress + 'vh'
             });
+          } else {
+            gsap.set('.hero-headline', { x: 0, opacity: 1 });
+            gsap.set('.hero-card', { x: 0, y: 0, opacity: 1 });
+            gsap.set('.hero-cta', { y: 0, opacity: 1 });
+            gsap.set('.hero-bg', { scale: 1, y: 0 });
           }
         },
         onLeaveBack: () => {
@@ -316,10 +395,13 @@ function App() {
       });
     }, heroRef);
 
-    return () => ctx.revert();
+    return () => {
+      if (cleanupParallax) cleanupParallax();
+      ctx.revert();
+    };
   }, [isLoaded]);
 
-  // About section animations
+  // About section animations (post-landing scroll transitions)
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.fromTo('.about-image',
@@ -335,23 +417,43 @@ function App() {
         }
       );
 
-      gsap.fromTo('.about-body',
-        { y: 40, opacity: 0 },
+      gsap.fromTo('.about-body p',
+        { y: 26, opacity: 0 },
         {
-          y: 0, opacity: 1, duration: 1.2,
+          y: 0,
+          opacity: 1,
+          duration: 0.85,
+          stagger: 0.14,
+          ease: 'power3.out',
           scrollTrigger: {
             trigger: aboutRef.current,
-            start: 'top 75%',
-            end: 'top 35%',
-            scrub: 0.8
+            start: 'top 72%',
+            toggleActions: 'play none none reverse'
+          }
+        }
+      );
+
+      gsap.fromTo('.about-cards > *',
+        { y: 22, opacity: 0, scale: 0.96 },
+        {
+          y: 0,
+          opacity: 1,
+          scale: 1,
+          duration: 0.75,
+          stagger: 0.12,
+          ease: 'back.out(1.3)',
+          scrollTrigger: {
+            trigger: '.about-cards',
+            start: 'top 82%',
+            toggleActions: 'play none none reverse'
           }
         }
       );
 
       gsap.fromTo('.quote-mark-anim',
-        { y: -20, opacity: 0 },
+        { y: -20, opacity: 0, rotate: -6 },
         {
-          y: 0, opacity: 1, duration: 0.8,
+          y: 0, opacity: 1, rotate: 0, duration: 0.8,
           scrollTrigger: {
             trigger: aboutRef.current,
             start: 'top 60%',
@@ -414,7 +516,7 @@ function App() {
       )}
 
       {/* Main Content wrapper */}
-      <div className={`relative transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
+      <div className={`relative transition-all duration-1000 ease-out ${isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.985]'}`}>
         {/* Grain overlay */}
         <div className="grain-overlay" />
 
@@ -422,8 +524,8 @@ function App() {
         <div ref={glitterRef} className="fixed inset-0 pointer-events-none z-10 overflow-hidden" />
 
         {/* Top Floating Glass Brand Tag (Desktop) */}
-        <div className="fixed top-5 left-6 z-40 hidden lg:flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] text-[#F2F4F8]/85 backdrop-blur-xl px-4 py-2 rounded-full border border-white/10 bg-[rgba(14,18,26,0.65)] shadow-lg select-none pointer-events-auto">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#C8A45C]" />
+        <div className="top-hud-pill fixed top-5 left-6 z-40 hidden lg:flex items-center gap-2.5 font-mono text-xs tracking-[0.18em] text-[#F2F4F8]/85 backdrop-blur-xl px-4 py-2 rounded-full border border-white/10 bg-[rgba(14,18,26,0.65)] shadow-lg select-none pointer-events-auto">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#C8A45C] animate-pulse" />
           <span>S. YUVRAJ SINGH</span>
         </div>
 
@@ -438,15 +540,15 @@ function App() {
         />
 
         {/* Top Floating Availability Radar Tag (Desktop) */}
-        <div className="fixed top-5 right-6 z-40 hidden lg:flex items-center gap-2 font-mono text-[11px] tracking-[0.15em] text-[#A7AFBA] backdrop-blur-xl px-3.5 py-2 rounded-full border border-white/10 bg-[rgba(14,18,26,0.65)] shadow-lg select-none pointer-events-auto">
+        <div className="top-hud-pill fixed top-5 right-6 z-40 hidden lg:flex items-center gap-2 font-mono text-[11px] tracking-[0.15em] text-[#A7AFBA] backdrop-blur-xl px-3.5 py-2 rounded-full border border-white/10 bg-[rgba(14,18,26,0.65)] shadow-lg select-none pointer-events-auto">
           <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
           <span className="uppercase text-[10px] text-[#F2F4F8]/90 font-medium">Available</span>
         </div>
 
         {/* Section 1: Hero */}
-        <section ref={heroRef} className="relative w-full h-screen overflow-hidden z-10">
+        <section ref={heroRef} className="relative w-full min-h-screen md:h-screen overflow-hidden z-10">
           <div className="absolute inset-0 hero-bg">
-            <div className="absolute inset-0 image-gold-tint">
+            <div className="hero-parallax-bg absolute inset-[-24px] image-gold-tint">
               <img
                 src={heroBgImg}
                 alt="Hero background"
@@ -455,25 +557,39 @@ function App() {
             </div>
             <div className="absolute inset-0 bg-gradient-to-r from-[#0B0C0F] via-[#0B0C0F]/80 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C0F] via-transparent to-[#0B0C0F]/50" />
+
+            {/* Subtle Ambient Gold Aura & Orbital Halo */}
+            <div className="hero-aura-orb pointer-events-none absolute top-[18%] left-[10%] w-[360px] sm:w-[480px] h-[360px] sm:h-[480px] rounded-full bg-[#C8A45C]/15 blur-[130px]" />
+            <div className="hero-orbital-ring pointer-events-none hidden md:block absolute -right-[140px] -top-[120px] w-[540px] h-[540px] rounded-full border border-dashed border-[#C8A45C]/15" />
           </div>
 
-          <div className="section-inner flex flex-col justify-center">
+          <div className="section-inner flex flex-col justify-center min-h-screen pt-24 pb-20 md:py-[6vh]">
             {/* Headline */}
-            <div className="hero-headline relative z-20 max-w-[62vw] mt-[8vh]">
-              <h1 className="text-[clamp(36px,5.2vw,78px)] font-bold uppercase tracking-[0.06em] leading-[1.06] text-[#F2F4F8] flex flex-col items-start gap-2">
-                <ElasticStretchText text="Creative" />
-                <ElasticStretchText text="*Developer*" />
-              </h1>
+            <div className="hero-headline relative z-20 max-w-full md:max-w-[62vw] md:mt-[8vh]">
+              <div className="hero-eyebrow inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[rgba(200,164,92,0.3)] bg-[rgba(200,164,92,0.08)] backdrop-blur-md mb-4">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#E5C37A] animate-pulse" />
+                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#E5C37A]">
+                  Full-Stack &amp; AI Engineer
+                </span>
+              </div>
+
+              <div className="hero-headline-inner">
+                <h1 className="text-[clamp(36px,5.2vw,78px)] font-bold uppercase tracking-[0.06em] leading-[1.06] text-[#F2F4F8] flex flex-col items-start gap-2">
+                  <ElasticStretchText text="Creative" />
+                  <ElasticStretchText text="*Developer*" />
+                </h1>
+              </div>
+
               <p className="hero-description text-[#A7AFBA] text-sm md:text-base mt-4 max-w-md leading-relaxed font-light">
                 From pixels to production, I build seamless digital experiences that blend creativity and clean code.
               </p>
             </div>
 
             {/* CTA Row */}
-            <div className="hero-cta flex flex-wrap gap-4 mt-8 relative z-20">
+            <div className="hero-cta flex flex-wrap gap-3 sm:gap-4 mt-7 sm:mt-8 relative z-20">
               <button
                 onClick={() => scrollToSection(workRef)}
-                className="btn-primary flex items-center gap-2"
+                className="btn-primary hero-shimmer-sweep flex items-center gap-2"
               >
                 <Sparkles size={16} />
                 Explore Work
@@ -499,13 +615,15 @@ function App() {
             </div>
 
             {/* Right Card */}
-            <div className="hero-card absolute right-[6vw] top-[18vh] w-[90vw] md:w-[26vw] card-glass rounded-xl p-6 z-20">
-              <p className="text-[#A7AFBA] text-sm leading-relaxed">
-                I craft websites, interactions, and systems—clean, fast, and memorable.
-              </p>
-              <div className="mt-4 flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                <span className="text-xs font-mono text-[#A7AFBA]">Available for work</span>
+            <div className="hero-card relative mt-8 w-full max-w-sm md:max-w-none md:mt-0 md:absolute md:right-[6vw] md:top-[18vh] md:w-[26vw] z-20">
+              <div className="hero-card-float hero-shimmer-sweep card-glass rounded-xl p-5 sm:p-6 border border-[rgba(200,164,92,0.22)]">
+                <p className="text-[#A7AFBA] text-sm leading-relaxed">
+                  I craft websites, interactions, and systems—clean, fast, and memorable.
+                </p>
+                <div className="mt-4 flex items-center gap-2">
+                  <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
+                  <span className="text-xs font-mono text-[#A7AFBA]">Available for work</span>
+                </div>
               </div>
             </div>
 
@@ -573,7 +691,7 @@ function App() {
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap gap-4 mt-8">
+                  <div className="about-cards flex flex-wrap gap-4 mt-8">
                     <div className="flex-1 min-w-[200px] p-4 bg-[rgba(200,164,92,0.08)] rounded-lg border border-[rgba(200,164,92,0.2)]">
                       <div className="flex items-center gap-3">
                         <Code2 size={20} className="text-[#C8A45C]" />
@@ -587,7 +705,7 @@ function App() {
                       href="https://drive.google.com/file/d/1uYP4oG0wECtcAfMej1FFGQHrTrqD1PkY/view?usp=drivesdk"
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex items-center gap-3 p-4 bg-[rgba(200,164,92,0.15)] hover:bg-[rgba(200,164,92,0.25)] transition-colors rounded-lg border border-[#C8A45C]"
+                      className="hero-shimmer-sweep flex items-center gap-3 p-4 bg-[rgba(200,164,92,0.15)] hover:bg-[rgba(200,164,92,0.25)] transition-colors rounded-lg border border-[#C8A45C]"
                     >
                       <FileText size={20} className="text-[#C8A45C]" />
                       <span className="text-sm font-bold text-[#F2F4F8]">Download Resume</span>

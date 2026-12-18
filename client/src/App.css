@@ -96,6 +96,66 @@ section {
   transform: scale(0.98);
 }
 
+/* Landing page & post-intro ambient animations */
+@keyframes heroAuraDrift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.22;
+  }
+  50% {
+    transform: translate3d(24px, -18px, 0) scale(1.08);
+    opacity: 0.34;
+  }
+}
+
+@keyframes heroOrbitalSpin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes heroCardShimmer {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+  }
+}
+
+.hero-aura-orb {
+  animation: heroAuraDrift 9s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.hero-orbital-ring {
+  animation: heroOrbitalSpin 38s linear infinite;
+  will-change: transform;
+}
+
+.hero-shimmer-sweep {
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-shimmer-sweep::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(229, 195, 122, 0.14),
+    transparent
+  );
+  animation: heroCardShimmer 5.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
 /* Navigation blur effect */
 nav {
   backdrop-filter: blur(10px);
