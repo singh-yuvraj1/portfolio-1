@@ -72,7 +72,7 @@ export const PROJECTS_DATA = [
     title: 'Qr Maker',
     description:
       'Capture moments, lock them in time, share the key. An emotional platform for preserving memories digitally.',
-    tags: ['Firebase', 'React', 'UX'],
+    tags: ['', 'React', 'UX'],
     image: qrMakerImg,
     github: 'https://github.com/singh-yuvraj1/qr_maker',
     live: 'https://rq-1.vercel.app/'

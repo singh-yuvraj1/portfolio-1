@@ -41,6 +41,29 @@ export const INTERNSHIP_CERTIFICATE = {
  *  - Back Face  (Side B): Tenure Goodies & Event Merchandise
  * Place your photos in `client/public/rewards/` and set their path below!
  */
+export const GFG_REWARD_ITEMS = [
+  {
+    id: 'reward-goodies-kit',
+    title: 'GeeksforGeeks Stationery & Sticker Pack',
+    category: 'Swags & Welcome Kit',
+    description: 'Official GFG Campus Mantri spiral notebooks, branded pen, keyring, and developer sticker sheet.',
+    image: '/certifiacte_pics/WhatsApp Image 2026-12-16 at 8.36.19 PM.jpeg',
+    accent: '#2F8D46',
+    faceName: 'Side B • Goodies Kit',
+    tag: 'REWARD 01'
+  },
+  {
+    id: 'reward-polos',
+    title: 'GeeksforGeeks Official Black Polo Shirts',
+    category: 'Campus Mantri Apparel',
+    description: 'Official GeeksforGeeks branded black polo t-shirts awarded for Campus Mantri tenure.',
+    image: '/certifiacte_pics/WhatsApp Image 2026-12-16 at 8.36.14 PM.jpeg',
+    accent: '#34D399',
+    faceName: 'Side B • Official Apparel',
+    tag: 'REWARD 02'
+  }
+];
+
 export const REWARDS_FLIP_CARD = {
   front: {
     id: 'reward-front',
@@ -52,19 +75,10 @@ export const REWARDS_FLIP_CARD = {
     faceName: 'Side A • Front Face',
     tag: 'SLOT 01 / FRONT'
   },
-  back: {
-    id: 'reward-back',
-    title: 'GeeksforGeeks Campus Kit & Tenure Goodies',
-    category: 'Swags & Tenure Rewards',
-    description: 'Official GFG Campus Mantri welcome kit, community recognition rewards, and exclusive merchandise.',
-    image: null, // e.g. '/rewards/gfg-goodies.jpg' or import goodiesImg from '../assets/goodies.jpg'
-    accent: '#E5C37A',
-    faceName: 'Side B • Back Face',
-    tag: 'SLOT 02 / BACK'
-  }
+  back: GFG_REWARD_ITEMS[0]
 };
 
-export const REWARDS_PHOTOS = [REWARDS_FLIP_CARD.front, REWARDS_FLIP_CARD.back];
+export const REWARDS_PHOTOS = [REWARDS_FLIP_CARD.front, ...GFG_REWARD_ITEMS];
 
 const FLIP_DIRECTIONS = ['right', 'down', 'left', 'up'];
 
@@ -72,24 +86,36 @@ export const ExperienceSection = ({ sectionRef }) => {
   const [modalItem, setModalItem] = useState(null); // certificate or reward to view in lightbox
   const [isFlipped, setIsFlipped] = useState(false);
   const [directionIdx, setDirectionIdx] = useState(0);
+  const [backRewardIdx, setBackRewardIdx] = useState(0);
   const [isHovered, setIsHovered] = useState(false);
 
   const activeDirection = FLIP_DIRECTIONS[directionIdx % FLIP_DIRECTIONS.length];
+  const activeBackReward = GFG_REWARD_ITEMS[backRewardIdx % GFG_REWARD_ITEMS.length];
 
   // Automatic 3D Flip in all 4 directions (Right -> Down -> Left -> Up)
   useEffect(() => {
     if (isHovered) return; // Pause on hover while inspecting
 
     const interval = setInterval(() => {
-      setIsFlipped((prev) => !prev);
+      setIsFlipped((prev) => {
+        if (prev) {
+          setBackRewardIdx((idx) => (idx + 1) % GFG_REWARD_ITEMS.length);
+        }
+        return !prev;
+      });
       setDirectionIdx((prev) => (prev + 1) % FLIP_DIRECTIONS.length);
-    }, 3600);
+    }, 2100);
 
     return () => clearInterval(interval);
   }, [isHovered]);
 
   const handleManualFlip = () => {
-    setIsFlipped((prev) => !prev);
+    setIsFlipped((prev) => {
+      if (prev) {
+        setBackRewardIdx((idx) => (idx + 1) % GFG_REWARD_ITEMS.length);
+      }
+      return !prev;
+    });
     setDirectionIdx((prev) => (prev + 1) % FLIP_DIRECTIONS.length);
   };
 
@@ -143,13 +169,13 @@ export const ExperienceSection = ({ sectionRef }) => {
     <section
       ref={sectionRef}
       id="experience"
-      className="relative w-full py-20 sm:py-24 px-[4vw] md:px-[6vw] z-30 bg-[#0B0C0F] overflow-hidden"
+      className="relative w-full py-14 sm:py-24 px-5 sm:px-6 md:px-[6vw] z-30 bg-[#0B0C0F] overflow-x-clip"
     >
       {/* Subtle Background Glows */}
       <div className="pointer-events-none absolute -top-28 left-1/4 w-[420px] h-[420px] rounded-full bg-[#C8A45C]/10 blur-[140px]" />
       <div className="pointer-events-none absolute bottom-8 right-1/4 w-[400px] h-[400px] rounded-full bg-[#E5C37A]/10 blur-[140px]" />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto">
+      <div className="relative z-10 w-full max-w-7xl mx-auto min-w-0">
         {/* Kinetic Section Header */}
         <div className="mb-10 sm:mb-12">
           <AnimatedHeading
@@ -161,14 +187,14 @@ export const ExperienceSection = ({ sectionRef }) => {
         </div>
 
         {/* Fit, Compact 2-Column Experience Cards Grid */}
-        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8 mb-14">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6 lg:gap-8 mb-12 sm:mb-14 w-full min-w-0">
           {/* Card 1: Ansh Infotech (Ludhiana) with Certificate Photo Slot */}
           <motion.div
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.2 }}
             transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            className="group relative rounded-2xl border border-[rgba(242,244,248,0.1)] bg-[rgba(16,19,26,0.7)] backdrop-blur-xl p-5 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:border-[rgba(200,164,92,0.4)] hover:shadow-[0_16px_50px_rgba(0,0,0,0.5)]"
+            className="group relative w-full min-w-0 rounded-2xl border border-[rgba(242,244,248,0.1)] bg-[rgba(16,19,26,0.7)] backdrop-blur-xl p-4 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:border-[rgba(200,164,92,0.4)] hover:shadow-[0_16px_50px_rgba(0,0,0,0.5)]"
           >
             {/* Header: Badges & Period */}
             <div>
@@ -243,7 +269,7 @@ export const ExperienceSection = ({ sectionRef }) => {
                       : 'border-dashed border-[rgba(200,164,92,0.3)] bg-[rgba(200,164,92,0.04)] hover:border-[rgba(200,164,92,0.6)] hover:bg-[rgba(200,164,92,0.08)]'
                   } p-3.5 flex items-center justify-between gap-3`}
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className="w-10 h-10 rounded-lg bg-[rgba(200,164,92,0.12)] border border-[rgba(200,164,92,0.3)] flex items-center justify-center text-[#C8A45C] shrink-0 group-hover/cert:scale-105 transition-transform">
                       {INTERNSHIP_CERTIFICATE.image ? (
                         <FileCheck2 size={18} />
@@ -294,7 +320,7 @@ export const ExperienceSection = ({ sectionRef }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: false, amount: 0.2 }}
             transition={{ duration: 0.7, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
-            className="group relative rounded-2xl border border-[rgba(242,244,248,0.1)] bg-[rgba(16,19,26,0.7)] backdrop-blur-xl p-5 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:border-[rgba(47,141,70,0.45)] hover:shadow-[0_16px_50px_rgba(0,0,0,0.5)]"
+            className="group relative w-full min-w-0 rounded-2xl border border-[rgba(242,244,248,0.1)] bg-[rgba(16,19,26,0.7)] backdrop-blur-xl p-4 sm:p-7 flex flex-col justify-between transition-all duration-300 hover:border-[rgba(47,141,70,0.45)] hover:shadow-[0_16px_50px_rgba(0,0,0,0.5)]"
           >
             <div>
               {/* Header: Badges & Period */}
@@ -326,7 +352,7 @@ export const ExperienceSection = ({ sectionRef }) => {
               </div>
 
               {/* Dual Tenure Compact Pill Bar */}
-              <div className="grid grid-cols-2 gap-2 mb-4 p-2 rounded-xl border border-[rgba(47,141,70,0.25)] bg-[rgba(47,141,70,0.05)]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-4 p-2 rounded-xl border border-[rgba(47,141,70,0.25)] bg-[rgba(47,141,70,0.05)] w-full min-w-0">
                 <div className="px-2.5 py-1.5 rounded-lg bg-[#0B0C0F]/80 border border-[rgba(242,244,248,0.06)] flex items-center justify-between gap-1">
                   <div>
                     <span className="font-mono text-[9px] font-bold text-[#34D399] uppercase block">
@@ -395,10 +421,10 @@ export const ExperienceSection = ({ sectionRef }) => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.2 }}
           transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-          className="rounded-2xl border border-[rgba(200,164,92,0.22)] bg-[rgba(16,19,26,0.55)] backdrop-blur-xl p-5 sm:p-7 relative overflow-hidden"
+          className="w-full min-w-0 rounded-2xl border border-[rgba(200,164,92,0.22)] bg-[rgba(16,19,26,0.55)] backdrop-blur-xl p-4 sm:p-7 relative overflow-hidden"
         >
           {/* Header Row without buttons */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 mb-5 sm:mb-6">
             <div>
               <span className="font-mono text-xs tracking-[0.18em] text-[#C8A45C] uppercase inline-flex items-center gap-1.5 font-medium">
                 <Trophy size={13} className="text-[#C8A45C]" />
@@ -425,7 +451,7 @@ export const ExperienceSection = ({ sectionRef }) => {
                 onClick={handleManualFlip}
                 onMouseEnter={() => setIsHovered(true)}
                 onMouseLeave={() => setIsHovered(false)}
-                className="relative w-full aspect-[1/1] sm:aspect-[7/6] cursor-pointer flip-card-inner group"
+                className="relative w-full aspect-[4/5] sm:aspect-[7/6] cursor-pointer flip-card-inner group"
                 style={{
                   transform: getContainerTransform()
                 }}
@@ -477,12 +503,12 @@ export const ExperienceSection = ({ sectionRef }) => {
                   </div>
 
                   {/* Caption & Status Prompt */}
-                  <div className="p-3.5 sm:p-4.5 flex items-center justify-between gap-3 border-t border-[rgba(242,244,248,0.06)] bg-[rgba(14,17,23,0.95)]">
-                    <div className="min-w-0">
+                  <div className="p-3 sm:p-4 flex items-center justify-between gap-3 border-t border-[rgba(242,244,248,0.06)] bg-[rgba(14,17,23,0.95)]">
+                    <div className="min-w-0 flex-1">
                       <span className="font-mono text-[10px] text-[#34D399] tracking-wider uppercase block font-semibold mb-0.5">
                         {REWARDS_FLIP_CARD.front.category}
                       </span>
-                      <h5 className="text-sm sm:text-base font-bold text-[#F2F4F8] truncate">
+                      <h5 className="text-xs sm:text-base font-bold text-[#F2F4F8] truncate">
                         {REWARDS_FLIP_CARD.front.title}
                       </h5>
                       <p className="text-[11px] text-[#A7AFBA] line-clamp-1 mt-0.5 font-light">
@@ -490,7 +516,7 @@ export const ExperienceSection = ({ sectionRef }) => {
                       </p>
                     </div>
 
-                    <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[rgba(200,164,92,0.2)] bg-[rgba(200,164,92,0.06)] text-[#C8A45C] font-mono text-[10px]">
+                    <div className="hidden sm:flex shrink-0 items-center gap-1.5 px-2.5 py-1 rounded-full border border-[rgba(200,164,92,0.2)] bg-[rgba(200,164,92,0.06)] text-[#C8A45C] font-mono text-[10px]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C8A45C] animate-pulse" />
                       <span>{isHovered ? 'Click to Flip' : 'Auto 3D Flip'}</span>
                     </div>
@@ -504,14 +530,14 @@ export const ExperienceSection = ({ sectionRef }) => {
                 >
                   {/* Photo Canvas or Placeholder */}
                   <div className="relative w-full flex-1 min-h-0 bg-[#0B0C0F] overflow-hidden flex items-center justify-center">
-                    {REWARDS_FLIP_CARD.back.image ? (
+                    {activeBackReward?.image ? (
                       <>
                         <img
-                          src={REWARDS_FLIP_CARD.back.image}
-                          alt={REWARDS_FLIP_CARD.back.title}
-                          className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          src={activeBackReward.image}
+                          alt={activeBackReward.title}
+                          className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-[1.03]"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#0E1117] via-transparent to-transparent opacity-80" />
+                        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E1117]/20 via-transparent to-transparent" />
                       </>
                     ) : (
                       <div className="text-center flex flex-col items-center justify-center p-4">
@@ -530,14 +556,14 @@ export const ExperienceSection = ({ sectionRef }) => {
                     {/* Top Badges */}
                     <div className="absolute top-3 left-3 z-10 px-2.5 py-0.5 rounded-full border border-[#C8A45C]/40 bg-[#0B0C0F]/85 backdrop-blur-md font-mono text-[9px] sm:text-[10px] text-[#E5C37A] font-semibold flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#E5C37A] animate-pulse" />
-                      SIDE B • BACK
+                      {activeBackReward?.tag || 'SIDE B • BACK'}
                     </div>
 
                     <button
                       type="button"
                       onClick={(e) => {
                         e.stopPropagation();
-                        setModalItem(REWARDS_FLIP_CARD.back);
+                        setModalItem(activeBackReward);
                       }}
                       className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-[#0B0C0F]/80 backdrop-blur-md border border-[rgba(242,244,248,0.15)] flex items-center justify-center text-[#E5C37A] hover:bg-[#C8A45C] hover:text-[#0B0C0F] transition-all"
                       title="Inspect full image"
@@ -547,26 +573,69 @@ export const ExperienceSection = ({ sectionRef }) => {
                   </div>
 
                   {/* Caption & Status Prompt */}
-                  <div className="p-3.5 sm:p-4.5 flex items-center justify-between gap-3 border-t border-[rgba(242,244,248,0.06)] bg-[rgba(14,17,23,0.95)]">
-                    <div className="min-w-0">
+                  <div className="p-3 sm:p-4 flex items-center justify-between gap-3 border-t border-[rgba(242,244,248,0.06)] bg-[rgba(14,17,23,0.95)]">
+                    <div className="min-w-0 flex-1">
                       <span className="font-mono text-[10px] text-[#E5C37A] tracking-wider uppercase block font-semibold mb-0.5">
-                        {REWARDS_FLIP_CARD.back.category}
+                        {activeBackReward.category}
                       </span>
-                      <h5 className="text-sm sm:text-base font-bold text-[#F2F4F8] truncate">
-                        {REWARDS_FLIP_CARD.back.title}
+                      <h5 className="text-xs sm:text-base font-bold text-[#F2F4F8] truncate">
+                        {activeBackReward.title}
                       </h5>
                       <p className="text-[11px] text-[#A7AFBA] line-clamp-1 mt-0.5 font-light">
-                        {REWARDS_FLIP_CARD.back.description}
+                        {activeBackReward.description}
                       </p>
                     </div>
 
-                    <div className="shrink-0 flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-[rgba(200,164,92,0.2)] bg-[rgba(200,164,92,0.06)] text-[#C8A45C] font-mono text-[10px]">
+                    <div className="hidden sm:flex shrink-0 items-center gap-1.5 px-2.5 py-1 rounded-full border border-[rgba(200,164,92,0.2)] bg-[rgba(200,164,92,0.06)] text-[#C8A45C] font-mono text-[10px]">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#C8A45C] animate-pulse" />
                       <span>{isHovered ? 'Click to Flip' : 'Auto 3D Flip'}</span>
                     </div>
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+
+          {/* Complete GFG Rewards & Swag Kit Grid */}
+          <div className="mt-6 pt-5 border-t border-[rgba(242,244,248,0.08)]">
+            <div className="flex items-center justify-between gap-2 mb-3.5">
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#E5C37A]">
+                GFG Campus Mantri Rewards Gallery
+              </span>
+              <span className="font-mono text-[10px] text-[#A7AFBA]">
+                Click any photo to inspect
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3.5">
+              {REWARDS_PHOTOS.map((reward) => (
+                <button
+                  key={reward.id}
+                  type="button"
+                  onClick={() => setModalItem(reward)}
+                  className="first:col-span-2 sm:first:col-span-1 group text-left rounded-xl border border-[rgba(242,244,248,0.1)] bg-[#0E1117] hover:border-[#C8A45C]/55 transition-all duration-200 overflow-hidden flex flex-col"
+                >
+                  <div className="w-full aspect-[7/5] sm:aspect-[4/3] bg-[#090A0D] overflow-hidden border-b border-[rgba(242,244,248,0.06)]">
+                    <img
+                      src={reward.image}
+                      alt={reward.title}
+                      loading="lazy"
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                  </div>
+                  <div className="p-2.5 sm:p-3">
+                    <span
+                      className="font-mono text-[9px] uppercase tracking-wider block font-semibold truncate"
+                      style={{ color: reward.accent || '#C8A45C' }}
+                    >
+                      {reward.category}
+                    </span>
+                    <p className="text-xs font-semibold text-[#F2F4F8] group-hover:text-[#C8A45C] transition-colors truncate mt-0.5">
+                      {reward.title}
+                    </p>
+                  </div>
+                </button>
+              ))}
             </div>
           </div>
         </motion.div>
@@ -580,14 +649,14 @@ export const ExperienceSection = ({ sectionRef }) => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={() => setModalItem(null)}
-            className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6"
+            className="fixed inset-0 z-[100] bg-black/90 backdrop-blur-xl flex items-center justify-center p-3 sm:p-6"
           >
             <motion.div
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-2xl w-full rounded-2xl border border-[rgba(200,164,92,0.3)] bg-[#0B0C0F] p-4 sm:p-6 overflow-hidden shadow-2xl"
+              className="relative max-w-2xl max-h-[88dvh] overflow-y-auto w-full rounded-2xl border border-[rgba(200,164,92,0.3)] bg-[#0B0C0F] p-3.5 sm:p-6 shadow-2xl"
             >
               <button
                 type="button"
@@ -598,12 +667,12 @@ export const ExperienceSection = ({ sectionRef }) => {
                 <X size={15} />
               </button>
 
-              <div className="rounded-xl overflow-hidden mb-4 aspect-video bg-[#14171C] flex items-center justify-center">
+              <div className="w-full rounded-xl overflow-hidden mb-4 border border-[rgba(200,164,92,0.25)] bg-[#090A0D]">
                 {modalItem.image ? (
                   <img
                     src={modalItem.image}
                     alt={modalItem.title}
-                    className="w-full h-full object-contain"
+                    className="w-full h-auto block"
                   />
                 ) : (
                   <div className="text-center p-6 flex flex-col items-center">

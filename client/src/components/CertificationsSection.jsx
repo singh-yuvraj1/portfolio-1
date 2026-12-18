@@ -59,6 +59,19 @@ const CERTIFICATION_CATEGORIES = [
         skills: ['Machine Learning', 'PyTorch', 'Frontend', 'Backend']
       },
       {
+        id: 'hack-roboman',
+        title: 'ROBOMAN AI 2026 / Next Quantum 3.0',
+        issuer: 'Gulzar Group of Institutions * GDG On Campus * EduSkills',
+        date: 'Feb 2026',
+        credentialId: 'GGI-ROBOMAN-AI-2026',
+        credentialUrl: 'https://github.com/singh-yuvraj1',
+        type: 'Vibe Coding Hackathon',
+        image: '/cert_pics/WhatsApp Image 2026-12-16 at 8.41.08 PM.jpeg',
+        description:
+          'Participated in ROBOMAN AI 2026 / Next Quantum 3.0 Vibe Coding Hackathon (19-20 Feb 2026) organized by Department of CSE, GGI Khanna in collaboration with GDG On Campus & EduSkills.',
+        skills: ['Vibe Coding', 'AI Prototyping', 'Rapid Execution', 'Problem Solving']
+      },
+      {
         id: 'hack-innovatex',
         title: 'Vibe 2 Ship',
         issuer: 'Coding Ninjas * Google for Developers',
@@ -95,6 +108,32 @@ const CERTIFICATION_CATEGORIES = [
       'Technical fest championships, coding speed bowls, algorithmic showdowns, and project innovation expos.',
     certificates: [
       {
+        id: 'univ-expo',
+        title: 'Brain VS Brawn',
+        issuer: 'RIMT University • Pragyaan 2026',
+        date: 'Feb 2026',
+        credentialId: 'RIMT-PRAGYAAN-2026-2ND',
+        credentialUrl: 'https://rimt.ac.in/',
+        type: '2nd Position',
+        image: '/cert_pics/WhatsApp Image 2026-12-16 at 8.41.07 PM.jpeg',
+        description:
+          'Secured 2nd Position (Runner Up Trophy & Certificate of Merit) in Brain VS Brawn at Pragyaan 2026 National Science Day, RIMT University.',
+        skills: ['Python', 'Data Structures', 'Algorithms', 'Optimization']
+      },
+      {
+        id: 'univ-dsa-bowl',
+        title: 'Code Quest',
+        issuer: 'RIMT University • Pragyaan 2026',
+        date: 'Feb 2026',
+        credentialId: 'RIMT-PRAGYAAN-2026-3RD',
+        credentialUrl: 'https://rimt.ac.in/',
+        type: '3rd Position',
+        image: '/cert_pics/WhatsApp Image 2026-12-16 at 8.41.06 PM.jpeg',
+        description:
+          'Secured 3rd Position (Trophy & Certificate of Merit) in Code Quest at Pragyaan 2026, competing in speed graph algorithms, dynamic programming, and logic challenges.',
+        skills: ['Dynamic Programming', 'Graph Theory', 'Time Complexity']
+      },
+      {
         id: 'univ-coding-champ',
         title: 'Codathon - 1st Position',
         issuer: 'RIMT University | Department of CSE',
@@ -105,30 +144,6 @@ const CERTIFICATION_CATEGORIES = [
         description:
           'Clinched 1st place in university-wide annual coding contest featuring rigorous algorithmic problem solving and time-constrained competitive programming.',
         skills: ['Python', 'Data Structures', 'Algorithms', 'Optimization']
-      },
-      {
-        id: 'univ-expo',
-        title: 'Brain VS Brawn',
-        issuer: 'RIMT University',
-        date: '2025',
-        credentialId: 'TECHFEST-EXPO-1092',
-        credentialUrl: 'https://rimt.ac.in/',
-        type: '2nd Position',
-        description:
-          'Solved complex data structure and algorithm problems in real-time.',
-        skills: ['Python', 'Data Structures', 'Algorithms', 'Optimization']
-      },
-      {
-        id: 'univ-dsa-bowl',
-        title: 'Code Quest',
-        issuer: 'RIMT University',
-        date: '2025',
-        credentialId: 'PECL-DSA-BOWL-441',
-        credentialUrl: 'https://rimt.ac.in/',
-        type: '2nd Position',
-        description:
-          'Competed among top 100+ coders in speed graph algorithms, dynamic programming, and memory-constrained puzzles.',
-        skills: ['Dynamic Programming', 'Graph Theory', 'Time Complexity']
       },
       {
         id: 'univ-academic',
@@ -440,7 +455,7 @@ const CertificateModal = ({ certificate, category, onClose }) => {
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.94, y: 16 }}
         transition={{ type: 'spring', damping: 28, stiffness: 360 }}
-        className="relative w-full max-w-2xl max-h-[90vh] overflow-y-auto card-glass rounded-2xl border border-[rgba(200,164,92,0.35)] p-5 sm:p-8 shadow-2xl shadow-black/80"
+        className="relative w-full max-w-2xl max-h-[88dvh] overflow-y-auto card-glass rounded-2xl border border-[rgba(200,164,92,0.35)] p-4 sm:p-8 shadow-2xl shadow-black/80"
         onClick={(e) => e.stopPropagation()}
       >
         <div
@@ -743,7 +758,7 @@ export const CertificationsSection = ({ sectionRef }) => {
     <section
       ref={sectionRef}
       id="certifications"
-      className="relative w-full min-h-screen flex flex-col justify-center py-14 sm:py-16 px-[4vw] sm:px-[5vw] z-[45] bg-[#0B0C0F] overflow-hidden"
+      className="relative w-full min-h-screen flex flex-col justify-center py-12 sm:py-16 px-5 sm:px-[5vw] z-[45] bg-[#0B0C0F] overflow-x-clip"
     >
       {/* Dynamic Ambient Glow Matching Active Card */}
       <div
@@ -752,7 +767,7 @@ export const CertificationsSection = ({ sectionRef }) => {
         style={{ backgroundColor: activeCategory.color || '#C8A45C' }}
       />
 
-      <div className="relative z-10 w-full max-w-[1440px] mx-auto flex flex-col items-center">
+      <div className="relative z-10 w-full max-w-[1440px] mx-auto flex flex-col items-center min-w-0">
         {/* Compact Top Bar so the Carousel Covers Most of the Page */}
         <div className="w-full flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sm:mb-8">
           <AnimatedHeading
@@ -783,7 +798,7 @@ export const CertificationsSection = ({ sectionRef }) => {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: false, amount: 0.15 }}
           transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
-          className="relative w-full h-[540px] sm:h-[600px] lg:h-[640px] flex items-center justify-center select-none"
+          className="relative w-full h-[490px] sm:h-[600px] lg:h-[640px] flex items-center justify-center select-none"
         >
           {/* Left Navigation Arrow */}
           <button
@@ -814,9 +829,9 @@ export const CertificationsSection = ({ sectionRef }) => {
               const Icon = category.icon;
 
               // Fanned deck geometry matching the stacked fan visual
-              const xOffset = isMobile ? offset * 32 : offset * 105;
-              const yOffset = absOffset * (isMobile ? 8 : 10);
-              const rotateDeg = offset * (isMobile ? 4 : 5.2);
+              const xOffset = isMobile ? offset * 14 : offset * 105;
+              const yOffset = absOffset * (isMobile ? 6 : 10);
+              const rotateDeg = offset * (isMobile ? 2.2 : 5.2);
               const scale = 1 - absOffset * 0.075;
               const zIndex = 30 - absOffset * 10;
               const opacity = isActive ? 1 : absOffset === 1 ? 0.88 : 0.6;
@@ -858,7 +873,7 @@ export const CertificationsSection = ({ sectionRef }) => {
                   onClick={() => {
                     if (!isActive) setActiveIndex(index);
                   }}
-                  className={`absolute w-[92vw] sm:w-[640px] md:w-[740px] lg:w-[820px] h-[520px] sm:h-[575px] lg:h-[600px] rounded-3xl border overflow-hidden shadow-[0_32px_95px_rgba(0,0,0,0.82)] transition-colors duration-300 ${isActive
+                  className={`absolute w-[calc(100vw-2.75rem)] max-w-[420px] sm:max-w-none sm:w-[640px] md:w-[740px] lg:w-[820px] h-[470px] sm:h-[575px] lg:h-[600px] rounded-2xl sm:rounded-3xl border overflow-hidden shadow-[0_32px_95px_rgba(0,0,0,0.82)] transition-colors duration-300 ${isActive
                       ? 'cursor-grab border-[rgba(200,164,92,0.35)] bg-[#13161C]'
                       : 'cursor-pointer border-[rgba(242,244,248,0.14)] bg-[#0F1116]'
                     }`}
@@ -881,32 +896,32 @@ export const CertificationsSection = ({ sectionRef }) => {
                   )}
 
                   {/* Card Body */}
-                  <div className="relative z-10 h-full flex flex-col justify-between p-5 sm:p-8 lg:p-9">
+                  <div className="relative z-10 h-full flex flex-col justify-between p-4 sm:p-8 lg:p-9">
                     {/* Header */}
                     <div>
-                      <div className="flex items-start justify-between gap-3 mb-3">
-                        <div className="flex items-center gap-3.5">
+                      <div className="flex flex-wrap items-start justify-between gap-2 sm:gap-3 mb-2.5 sm:mb-3">
+                        <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                           <div
-                            className="w-12 h-12 rounded-2xl flex items-center justify-center border shrink-0"
+                            className="w-10 h-10 sm:w-12 sm:h-12 rounded-xl sm:rounded-2xl flex items-center justify-center border shrink-0"
                             style={{
                               backgroundColor: `${category.color}14`,
                               borderColor: `${category.color}40`,
                               color: category.color
                             }}
                           >
-                            <Icon size={22} />
+                            <Icon size={20} className="sm:w-[22px] sm:h-[22px]" />
                           </div>
-                          <div>
-                            <span className="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-[#A7AFBA] block">
+                          <div className="min-w-0">
+                            <span className="font-mono text-[9px] sm:text-[11px] tracking-[0.14em] sm:tracking-[0.16em] uppercase text-[#A7AFBA] block truncate">
                               {category.badge}
                             </span>
-                            <h3 className="text-xl sm:text-2xl lg:text-[28px] font-bold text-[#F2F4F8] leading-tight mt-0.5">
+                            <h3 className="text-lg sm:text-2xl lg:text-[28px] font-bold text-[#F2F4F8] leading-tight mt-0.5 truncate">
                               {category.title}
                             </h3>
                           </div>
                         </div>
 
-                        <span className="px-3 py-1 rounded-full text-[11px] font-mono tracking-wider border border-[#C8A45C]/30 bg-[#C8A45C]/10 text-[#C8A45C] whitespace-nowrap shrink-0">
+                        <span className="px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-[11px] font-mono tracking-wider border border-[#C8A45C]/30 bg-[#C8A45C]/10 text-[#C8A45C] whitespace-nowrap shrink-0">
                           {category.certificates.length} Credentials
                         </span>
                       </div>
@@ -927,11 +942,11 @@ export const CertificationsSection = ({ sectionRef }) => {
                             e.stopPropagation();
                             handleOpenModal(cert, category);
                           }}
-                          className="w-full text-left p-3 sm:p-3.5 rounded-2xl border border-[rgba(242,244,248,0.08)] bg-[rgba(11,12,15,0.55)] hover:bg-[rgba(200,164,92,0.08)] hover:border-[#C8A45C]/45 transition-all duration-200 flex items-center justify-between group/cert"
+                          className="w-full text-left p-2.5 sm:p-3.5 rounded-xl sm:rounded-2xl border border-[rgba(242,244,248,0.08)] bg-[rgba(11,12,15,0.55)] hover:bg-[rgba(200,164,92,0.08)] hover:border-[#C8A45C]/45 transition-all duration-200 flex items-center justify-between group/cert"
                         >
-                          <div className="flex items-center gap-3 min-w-0 pr-3">
+                          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 pr-2 sm:pr-3">
                             {cert.image ? (
-                              <div className="w-16 sm:w-20 aspect-[7/5] rounded-lg overflow-hidden border border-[rgba(200,164,92,0.3)] bg-[#090A0D] shrink-0 group-hover/cert:border-[#C8A45C] transition-colors">
+                              <div className="w-14 sm:w-20 aspect-[7/5] rounded-lg overflow-hidden border border-[rgba(200,164,92,0.3)] bg-[#090A0D] shrink-0 group-hover/cert:border-[#C8A45C] transition-colors">
                                 <img
                                   src={cert.image}
                                   alt={cert.title}
@@ -972,13 +987,13 @@ export const CertificationsSection = ({ sectionRef }) => {
                     </div>
 
                     {/* Footer */}
-                    <div className="pt-4 border-t border-[rgba(242,244,248,0.08)] flex items-center justify-between text-xs font-mono text-[#A7AFBA]">
+                    <div className="pt-3 sm:pt-4 border-t border-[rgba(242,244,248,0.08)] flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs font-mono text-[#A7AFBA]">
                       <span className="flex items-center gap-1.5" style={{ color: category.color }}>
                         <Sparkles size={13} />
                         {category.highlight}
                       </span>
-                      <span className="text-[11px] underline underline-offset-4 text-[#A7AFBA]">
-                        Click any credential to inspect
+                      <span className="text-[10px] sm:text-[11px] underline underline-offset-4 text-[#A7AFBA]">
+                        Tap any credential to inspect
                       </span>
                     </div>
                   </div>
@@ -1055,7 +1070,7 @@ export const CertificationsSection = ({ sectionRef }) => {
             </span>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5">
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
             {categories.flatMap((cat, catIdx) =>
               cat.certificates
                 .filter((cert) => Boolean(cert.image))

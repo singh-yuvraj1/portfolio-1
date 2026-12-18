@@ -92,15 +92,17 @@ const BADGES_DATA = [
   {
     id: 'badge-06',
     code: '# 06',
-    title: 'AWS Cloud Practitioner',
-    subtitle: 'Cloud Verified',
-    issuer: 'Amazon Web Services',
-    year: '2024',
-    accent: '#C8A45C',
-    surface: 'from-[#0D1B2A] via-[#11151E] to-[#0B0C0F]',
-    posterText: ['AWS', 'CLOUD', 'VERIFIED'],
+    title: 'OCI Generative AI Professional',
+    subtitle: 'Oracle Cloud Infrastructure Certified',
+    issuer: 'Oracle',
+    year: '2025',
+    accent: '#E5C37A',
+    surface: 'from-[#1F140A] via-[#121114] to-[#0B0C0F]',
+    imageBg: '#000000',
+    imageFit: 'contain',
+    posterText: ['ORACLE', 'GEN AI', 'PRO'],
     icon: Cloud,
-    image: null
+    image: '/badges_pic/OCI25GAIOCP.jpg'
   },
   {
     id: 'badge-07',
@@ -166,7 +168,7 @@ export const BadgesShowcaseSection = ({ sectionRef }) => {
     <section
       ref={sectionRef}
       id="badges"
-      className="relative w-full min-h-screen pt-28 pb-24 px-[4vw] md:px-[6vw] z-[60] bg-[#0B0C0F] flex flex-col justify-center overflow-hidden"
+      className="relative w-full min-h-screen pt-24 pb-20 sm:pt-28 sm:pb-24 px-5 sm:px-6 md:px-[6vw] z-[60] bg-[#0B0C0F] flex flex-col justify-center overflow-x-clip"
     >
       {/* Subtle Ambient Accent Glow Matching Active Badge */}
       <div
@@ -174,7 +176,7 @@ export const BadgesShowcaseSection = ({ sectionRef }) => {
         style={{ backgroundColor: activeBadge.accent }}
       />
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto">
+      <div className="relative z-10 w-full max-w-7xl mx-auto min-w-0">
         {/* Section Header */}
         <div className="mb-8 md:mb-10 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <AnimatedHeading
@@ -343,12 +345,17 @@ export const BadgesShowcaseSection = ({ sectionRef }) => {
                       {hasImage ? (
                         <>
                           {/* Flush Edge-to-Edge Badge Image Box */}
-                          <div className="relative flex-1 min-h-0 w-full overflow-hidden">
+                          <div
+                            className="relative flex-1 min-h-0 w-full overflow-hidden flex items-center justify-center"
+                            style={{ backgroundColor: badge.imageBg || 'transparent' }}
+                          >
                             <img
                               src={badge.image}
                               alt={badge.title}
                               onError={() => handleImageError(badge.id)}
-                              className="w-full h-full object-fill"
+                              className={`w-full h-full ${
+                                badge.imageFit === 'contain' ? 'object-contain p-3 sm:p-5' : 'object-fill'
+                              }`}
                             />
 
                             <button
