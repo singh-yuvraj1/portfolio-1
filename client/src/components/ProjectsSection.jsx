@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, ExternalLink, Github, MoveHorizontal, Sparkles } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ExternalLink, Github, Sparkles } from 'lucide-react';
 import AnimatedHeading from './ui/AnimatedHeading';
 import ClothGalleryCanvas from './ui/ClothGalleryCanvas';
 
@@ -357,18 +357,13 @@ export const ProjectsSection = ({ sectionRef }) => {
       className="relative w-full min-h-screen py-16 sm:py-24 px-2 sm:px-6 z-20 bg-[#0B0C0F] overflow-hidden"
     >
       <div className="relative z-10 w-full max-w-[1680px] mx-auto">
-        <div className="mb-3 sm:mb-4 px-2 sm:px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+        <div className="mb-3 sm:mb-4 px-2 sm:px-4">
           <AnimatedHeading
             eyebrow="Selected Work"
             title="A few builds I'm *proud of.*"
             subtitle="Products, landing pages, and tools—designed for clarity and engineered for performance."
             className="max-w-xl"
           />
-
-          <span className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 rounded-full border border-[rgba(200,164,92,0.25)] bg-[rgba(200,164,92,0.06)] font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#E5C37A]">
-            <MoveHorizontal size={12} />
-            Drag Cloth Ring · Hover to Pause
-          </span>
         </div>
 
         {/* ========================================================

@@ -33,6 +33,7 @@ import TemporalLoomIntro from './components/ui/TemporalLoomIntro';
 import LiquidGlassNavbar from './components/ui/LiquidGlassNavbar';
 import AnimatedCursor from './components/ui/AnimatedCursor';
 import VoiceAIAgent from './components/ui/VoiceAIAgent';
+import HeroFloatingTechIcons from './components/ui/HeroFloatingTechIcons';
 import './App.css';
 
 // Production-safe image asset imports
@@ -389,6 +390,12 @@ function App() {
           0
         )
         .fromTo(
+          '.hero-floating-tech',
+          { y: 0, opacity: 1 },
+          { y: -30, opacity: 0.12, ease: 'none', immediateRender: false },
+          0
+        )
+        .fromTo(
           '.scroll-cue',
           { y: 0, opacity: 1 },
           { y: -16, opacity: 0, ease: 'none', immediateRender: false },
@@ -627,6 +634,9 @@ function App() {
                 </div>
               </div>
             </div>
+
+            {/* Randomly Floating Animated Tech Stack Icons Below Right Card */}
+            <HeroFloatingTechIcons isLoaded={isLoaded} />
 
             {/* Bottom Microcopy */}
             <div className="hero-microcopy absolute left-[6vw] bottom-[8vh] max-w-[34vw] z-20 hidden md:block">

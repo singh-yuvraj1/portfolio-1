@@ -571,6 +571,7 @@ export const CertificationsSection = ({ sectionRef }) => {
   const [selectedCert, setSelectedCert] = useState(null);
   const [selectedCategory, setSelectedCategory] = useState(null);
   const [isMobile, setIsMobile] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   useEffect(() => {
     const checkMobile = () => setIsMobile(window.innerWidth < 768);
@@ -1056,55 +1057,146 @@ export const CertificationsSection = ({ sectionRef }) => {
           </div>
         </div>
 
-        {/* Visual Certificate Archive Grid */}
-        <div className="w-full mt-12">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
-            <div className="flex items-center gap-2.5">
-              <span className="w-2 h-2 rounded-full bg-[#C8A45C]" />
-              <h3 className="font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-[#E5C37A]">
-                Certificate Gallery
-              </h3>
-            </div>
-            <span className="font-mono text-[11px] text-[#A7AFBA]">
-              Click any certificate to inspect &amp; verify
+        {/* Spider Web Trigger Button for Certificate Gallery */}
+        <div className="mt-8 flex flex-col items-center">
+          <button
+            type="button"
+            onClick={() => setGalleryOpen((prev) => !prev)}
+            aria-expanded={galleryOpen}
+            className={`group relative inline-flex items-center gap-3.5 px-5 py-2.5 rounded-full border transition-all duration-300 backdrop-blur-xl shadow-xl ${
+              galleryOpen
+                ? 'border-[#C8A45C] bg-[rgba(200,164,92,0.16)] text-[#E5C37A] shadow-[0_0_32px_rgba(200,164,92,0.28)]'
+                : 'border-[rgba(200,164,92,0.32)] bg-[rgba(20,23,28,0.85)] text-[#F2F4F8] hover:border-[#C8A45C] hover:bg-[rgba(200,164,92,0.12)] hover:shadow-[0_0_28px_rgba(200,164,92,0.22)]'
+            }`}
+          >
+            {/* Crafted Interactive SVG Spider Web Emblem */}
+            <span className="relative w-10 h-10 rounded-full border border-[#C8A45C]/40 bg-[#0B0C0F]/90 flex items-center justify-center overflow-hidden shrink-0">
+              <svg
+                viewBox="0 0 48 48"
+                className={`w-8 h-8 text-[#E5C37A] transition-transform duration-700 ${
+                  galleryOpen ? 'rotate-45 scale-110' : 'group-hover:rotate-12 group-hover:scale-105'
+                }`}
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                {/* Radial Spider Web Spokes */}
+                <line x1="24" y1="3" x2="24" y2="45" strokeWidth="1" strokeOpacity="0.65" />
+                <line x1="3" y1="24" x2="45" y2="24" strokeWidth="1" strokeOpacity="0.65" />
+                <line x1="9.15" y1="9.15" x2="38.85" y2="38.85" strokeWidth="1" strokeOpacity="0.65" />
+                <line x1="38.85" y1="9.15" x2="9.15" y2="38.85" strokeWidth="1" strokeOpacity="0.65" />
+                {/* Concentric Silk Rings (curved inward web arcs) */}
+                <polygon
+                  points="24,17 28.9,19.1 31,24 28.9,28.9 24,31 19.1,28.9 17,24 19.1,19.1"
+                  strokeWidth="1"
+                  strokeOpacity="0.8"
+                />
+                <polygon
+                  points="24,11 33.2,14.8 37,24 33.2,33.2 24,37 14.8,33.2 11,24 14.8,14.8"
+                  strokeWidth="1.05"
+                  strokeOpacity="0.7"
+                />
+                <polygon
+                  points="24,5.5 37.1,10.9 42.5,24 37.1,37.1 24,42.5 10.9,37.1 5.5,24 10.9,10.9"
+                  strokeWidth="1"
+                  strokeOpacity="0.5"
+                />
+                {/* Center Spider / Silk Hub */}
+                <circle cx="24" cy="24" r="2.2" fill="currentColor" stroke="none" />
+              </svg>
             </span>
-          </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
-            {categories.flatMap((cat, catIdx) =>
-              cat.certificates
-                .filter((cert) => Boolean(cert.image))
-                .map((cert) => (
-                  <button
-                    key={`gallery-${cert.id}`}
-                    type="button"
-                    onClick={() => {
-                      setActiveIndex(catIdx);
-                      handleOpenModal(cert, cat);
-                    }}
-                    className="group text-left rounded-2xl border border-[rgba(242,244,248,0.1)] bg-[#111419] hover:border-[#C8A45C]/55 hover:bg-[#161A21] transition-all duration-200 overflow-hidden flex flex-col shadow-lg shadow-black/40"
-                  >
-                    <div className="w-full aspect-[7/5] bg-[#090A0D] overflow-hidden border-b border-[rgba(242,244,248,0.06)]">
-                      <img
-                        src={cert.image}
-                        alt={cert.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                      />
-                    </div>
-                    <div className="p-2.5 sm:p-3">
-                      <p className="text-xs font-semibold text-[#F2F4F8] group-hover:text-[#C8A45C] transition-colors truncate">
-                        {cert.title}
-                      </p>
-                      <p className="text-[10px] font-mono text-[#A7AFBA] mt-0.5 truncate">
-                        {cert.issuer}
-                      </p>
-                    </div>
-                  </button>
-                ))
-            )}
-          </div>
+            <div className="text-left pr-1">
+              <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[#C8A45C] block">
+                {galleryOpen ? 'Web Unfolded' : 'Explore Full Archive'}
+              </span>
+              <span className="text-xs sm:text-sm font-semibold tracking-wide">
+                {galleryOpen ? 'Hide Certificate Gallery' : 'Open Certificate Gallery'}
+              </span>
+            </div>
+
+            <span className="px-2.5 py-0.5 rounded-full bg-[#C8A45C]/15 border border-[#C8A45C]/35 font-mono text-[10px] text-[#E5C37A]">
+              {categories.reduce(
+                (acc, cat) => acc + cat.certificates.filter((c) => Boolean(c.image)).length,
+                0
+              )}
+            </span>
+          </button>
         </div>
+
+        {/* Visual Certificate Archive Grid (Opens when Spider Web button is clicked) */}
+        <AnimatePresence initial={false}>
+          {galleryOpen && (
+            <motion.div
+              key="certificate-gallery-panel"
+              initial={{ opacity: 0, height: 0, y: 16 }}
+              animate={{ opacity: 1, height: 'auto', y: 0 }}
+              exit={{ opacity: 0, height: 0, y: 12 }}
+              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full overflow-hidden"
+            >
+              <div className="w-full pt-8 sm:pt-10">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                  <div className="flex items-center gap-2.5">
+                    <span className="w-2 h-2 rounded-full bg-[#C8A45C]" />
+                    <h3 className="font-mono text-xs sm:text-sm uppercase tracking-[0.18em] text-[#E5C37A]">
+                      Certificate Gallery
+                    </h3>
+                  </div>
+                  <div className="flex items-center gap-3">
+                    <span className="font-mono text-[11px] text-[#A7AFBA]">
+                      Click any certificate to inspect &amp; verify
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setGalleryOpen(false)}
+                      aria-label="Close certificate gallery"
+                      className="w-7 h-7 rounded-full border border-white/15 bg-white/[0.04] flex items-center justify-center text-[#A7AFBA] hover:text-[#C8A45C] hover:border-[#C8A45C]/50 transition-colors"
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3.5">
+                  {categories.flatMap((cat, catIdx) =>
+                    cat.certificates
+                      .filter((cert) => Boolean(cert.image))
+                      .map((cert) => (
+                        <button
+                          key={`gallery-${cert.id}`}
+                          type="button"
+                          onClick={() => {
+                            setActiveIndex(catIdx);
+                            handleOpenModal(cert, cat);
+                          }}
+                          className="group text-left rounded-2xl border border-[rgba(242,244,248,0.1)] bg-[#111419] hover:border-[#C8A45C]/55 hover:bg-[#161A21] transition-all duration-200 overflow-hidden flex flex-col shadow-lg shadow-black/40"
+                        >
+                          <div className="w-full aspect-[7/5] bg-[#090A0D] overflow-hidden border-b border-[rgba(242,244,248,0.06)]">
+                            <img
+                              src={cert.image}
+                              alt={cert.title}
+                              loading="lazy"
+                              className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                            />
+                          </div>
+                          <div className="p-2.5 sm:p-3">
+                            <p className="text-xs font-semibold text-[#F2F4F8] group-hover:text-[#C8A45C] transition-colors truncate">
+                              {cert.title}
+                            </p>
+                            <p className="text-[10px] font-mono text-[#A7AFBA] mt-0.5 truncate">
+                              {cert.issuer}
+                            </p>
+                          </div>
+                        </button>
+                      ))
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Holographic Verification Modal */}
