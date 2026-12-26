@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, ExternalLink, Github, MoveHorizontal, Sparkles } from 'lucide-react';
 import AnimatedHeading from './ui/AnimatedHeading';
+import ClothGalleryCanvas from './ui/ClothGalleryCanvas';
 
 import hiremindImg from '../assets/hiremind-ai.png';
 import taskTitanImg from '../assets/task-titan.png';
@@ -72,7 +74,7 @@ export const PROJECTS_DATA = [
     title: 'Qr Maker',
     description:
       'Capture moments, lock them in time, share the key. An emotional platform for preserving memories digitally.',
-    tags: ['', 'React', 'UX'],
+    tags: ['QR Code', 'React', 'UX'],
     image: qrMakerImg,
     github: 'https://github.com/singh-yuvraj1/qr_maker',
     live: 'https://rq-1.vercel.app/'
@@ -95,34 +97,6 @@ const ANGLE_STEP = 360 / TOTAL_PROJECTS;
 const AUTO_ROTATE_DEG_PER_SEC = -11; // Smooth forward orbital spin (~4.7s per project)
 
 const normalizeIndex = (index) => ((index % TOTAL_PROJECTS) + TOTAL_PROJECTS) % TOTAL_PROJECTS;
-
-const computeStageMetrics = (containerWidth) => {
-  if (containerWidth < 520) {
-    return {
-      rx: Math.max(122, Math.min(168, containerWidth * 0.36)),
-      ry: 84,
-      cardWidth: 168,
-      cardHeight: 105,
-      stageHeight: 350
-    };
-  }
-  if (containerWidth < 920) {
-    return {
-      rx: Math.min(350, containerWidth * 0.38),
-      ry: 118,
-      cardWidth: 245,
-      cardHeight: 152,
-      stageHeight: 430
-    };
-  }
-  return {
-    rx: Math.min(510, containerWidth * 0.38),
-    ry: 142,
-    cardWidth: 320,
-    cardHeight: 198,
-    stageHeight: 490
-  };
-};
 
 export const ProjectsSection = ({ sectionRef }) => {
   const [rotationDeg, setRotationDeg] = useState(0);
@@ -148,7 +122,6 @@ export const ProjectsSection = ({ sectionRef }) => {
   // Active project nearest to the front (0 deg)
   const activeIndex = normalizeIndex(Math.round(-rotationDeg / ANGLE_STEP));
   const activeProject = PROJECTS_DATA[activeIndex];
-  const metrics = computeStageMetrics(stageWidth);
 
   // Responsive container measurement for exact ring proportions
   useEffect(() => {
@@ -318,16 +291,29 @@ export const ProjectsSection = ({ sectionRef }) => {
     };
   }, [stageWidth, startAnimationLoop]);
 
-  const handleStagePointerDown = (event) => {
-    if (event.button !== 0 && event.pointerType === 'mouse') return;
-    isDraggingRef.current = true;
-    setIsDragging(true);
-    lastPointerXRef.current = event.clientX;
-    dragDistanceRef.current = 0;
-    velocityRef.current = 0;
-    targetAngleRef.current = null;
-    startAnimationLoop();
-  };
+  const handleStagePointerDown = useCallback(
+    (event) => {
+      if (event.button !== 0 && event.pointerType === 'mouse') return;
+      isDraggingRef.current = true;
+      setIsDragging(true);
+      lastPointerXRef.current = event.clientX;
+      dragDistanceRef.current = 0;
+      velocityRef.current = 0;
+      targetAngleRef.current = null;
+      startAnimationLoop();
+    },
+    [startAnimationLoop]
+  );
+
+  const handleHoverChange = useCallback(
+    (hovered) => {
+      isHoveredRef.current = hovered;
+      if (!hovered) {
+        startAnimationLoop();
+      }
+    },
+    [startAnimationLoop]
+  );
 
   const handleKeyDown = (event) => {
     if (event.key === 'ArrowLeft') {
@@ -340,237 +326,96 @@ export const ProjectsSection = ({ sectionRef }) => {
   };
 
   // Horizontal trackpad / shift+wheel swipe spins the ring without hijacking normal page scroll
-  const handleWheel = (event) => {
-    const isHorizontalGesture =
-      Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey;
-    if (!isHorizontalGesture) return;
+  const handleWheel = useCallback(
+    (event) => {
+      const isHorizontalGesture =
+        Math.abs(event.deltaX) > Math.abs(event.deltaY) || event.shiftKey;
+      if (!isHorizontalGesture) return;
 
-    event.preventDefault();
-    if (wheelLockedRef.current) return;
+      event.preventDefault();
+      if (wheelLockedRef.current) return;
 
-    const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
-    wheelAccumRef.current += delta;
-    if (Math.abs(wheelAccumRef.current) < 35) return;
+      const delta = Math.abs(event.deltaX) > Math.abs(event.deltaY) ? event.deltaX : event.deltaY;
+      wheelAccumRef.current += delta;
+      if (Math.abs(wheelAccumRef.current) < 35) return;
 
-    const direction = wheelAccumRef.current > 0 ? 1 : -1;
-    wheelAccumRef.current = 0;
-    wheelLockedRef.current = true;
-    stepRing(direction);
-    window.setTimeout(() => {
-      wheelLockedRef.current = false;
-    }, 420);
-  };
+      const direction = wheelAccumRef.current > 0 ? 1 : -1;
+      wheelAccumRef.current = 0;
+      wheelLockedRef.current = true;
+      stepRing(direction);
+      window.setTimeout(() => {
+        wheelLockedRef.current = false;
+      }, 420);
+    },
+    [stepRing]
+  );
 
   return (
     <section
       ref={sectionRef}
       id="work"
-      className="relative w-full min-h-screen py-20 sm:py-24 px-[2vw] sm:px-[3.5vw] lg:px-[4vw] z-20 bg-[#0B0C0F] overflow-hidden"
+      className="relative w-full min-h-screen py-16 sm:py-24 px-2 sm:px-6 z-20 bg-[#0B0C0F] overflow-hidden"
     >
-      <div className="relative z-10 w-full max-w-[1560px] mx-auto">
-        <div className="mb-4 sm:mb-6 px-1 sm:px-2">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto">
+        <div className="mb-3 sm:mb-4 px-2 sm:px-4 flex flex-col sm:flex-row sm:items-end justify-between gap-3">
           <AnimatedHeading
             eyebrow="Selected Work"
             title="A few builds I'm *proud of.*"
             subtitle="Products, landing pages, and tools—designed for clarity and engineered for performance."
             className="max-w-xl"
           />
+
+          <span className="inline-flex items-center gap-1.5 self-start sm:self-auto px-3 py-1.5 rounded-full border border-[rgba(200,164,92,0.25)] bg-[rgba(200,164,92,0.06)] font-mono text-[10px] sm:text-[11px] uppercase tracking-[0.16em] text-[#E5C37A]">
+            <MoveHorizontal size={12} />
+            Drag Cloth Ring · Hover to Pause
+          </span>
         </div>
 
         {/* ========================================================
-            3D TILTED RING CAROUSEL STAGE
+            3D HANGING CLOTH GALLERY CAROUSEL STAGE
             ======================================================== */}
-        <div className="relative mt-2 sm:mt-4">
+        <motion.div
+          initial={{ opacity: 0, y: 32 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: false, amount: 0.12 }}
+          transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
+          className="relative mt-1 sm:mt-2"
+        >
           <div
             ref={stageRef}
-            onPointerDown={handleStagePointerDown}
-            onPointerEnter={(e) => {
-              if (e.pointerType !== 'touch') isHoveredRef.current = true;
-            }}
-            onPointerLeave={(e) => {
-              if (e.pointerType !== 'touch') {
-                isHoveredRef.current = false;
-                startAnimationLoop();
-              }
-            }}
             onDragStart={(e) => e.preventDefault()}
             onKeyDown={handleKeyDown}
-            onWheel={handleWheel}
             role="region"
-            aria-roledescription="3D ring carousel"
-            aria-label="Interactive 3D project ring. Drag left or right to spin, or click a project to inspect it."
+            aria-roledescription="3D cloth gallery carousel"
+            aria-label="Interactive 3D cloth gallery of projects. Drag left or right to spin, or click any hanging banner to bring it forward."
             tabIndex={0}
-            style={{ height: `${metrics.stageHeight}px`, perspective: '1400px' }}
-            className={`relative w-full select-none outline-none touch-pan-y ${
+            className={`relative w-full h-[360px] sm:h-[460px] lg:h-[530px] select-none outline-none touch-pan-y ${
               isDragging ? 'cursor-grabbing' : 'cursor-grab'
             }`}
           >
-            {/* Dark Studio Radial Spotlight */}
-            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_62%_48%_at_50%_52%,rgba(200,164,92,0.14),rgba(14,18,26,0.25)_48%,transparent_76%)]" />
+            {/* Dark Studio Radial Spotlight Behind Cloth Ring */}
+            <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_72%_54%_at_50%_46%,rgba(200,164,92,0.16),rgba(14,18,26,0.25)_48%,transparent_76%)]" />
 
-            {/* Subtle Orbital Guide Ring on the Floor */}
+            {/* Soft Floor Shadow Below Front Cloth */}
             <div
-              className="pointer-events-none absolute left-1/2 top-[48%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#C8A45C]/12"
+              aria-hidden="true"
+              className="pointer-events-none absolute left-1/2 bottom-4 -translate-x-1/2 w-[260px] sm:w-[420px] h-7 rounded-full blur-xl opacity-45"
               style={{
-                width: `${metrics.rx * 2}px`,
-                height: `${metrics.ry * 2}px`,
-                boxShadow: 'inset 0 0 60px rgba(200,164,92,0.05)'
+                background: 'radial-gradient(ellipse at center, rgba(200,164,92,0.45), transparent 72%)'
               }}
             />
 
-            {/* Soft Floor Glow Reflections Below Front/Side Ring Cards */}
-            {PROJECTS_DATA.map((project, index) => {
-              const deg = index * ANGLE_STEP + rotationDeg;
-              const rad = (deg * Math.PI) / 180;
-              const cos = Math.cos(rad);
-              if (cos < -0.25) return null;
-
-              const sin = Math.sin(rad);
-              const x = metrics.rx * sin;
-              const depth = (cos + 1) / 2;
-              const shadowWidth = metrics.cardWidth * (0.55 + depth * 0.35);
-
-              return (
-                <div
-                  key={`glow-${project.id}`}
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 rounded-full blur-xl"
-                  style={{
-                    bottom: '6px',
-                    width: `${shadowWidth}px`,
-                    height: '26px',
-                    transform: `translateX(calc(-50% + ${x}px))`,
-                    opacity: Math.max(0.06, depth * 0.34),
-                    background:
-                      index === activeIndex
-                        ? 'radial-gradient(ellipse at center, rgba(200,164,92,0.55), transparent 72%)'
-                        : 'radial-gradient(ellipse at center, rgba(167,175,186,0.35), transparent 72%)'
-                  }}
-                />
-              );
-            })}
-
-            {/* Centerpiece Watermark Inside the 3D Ring (Back Cards Pass Behind, Front Cards Pass In Front) */}
-            <div
-              className="pointer-events-none absolute left-1/2 top-[42%] -translate-x-1/2 -translate-y-1/2 text-center px-4"
-              style={{ zIndex: 48 }}
-            >
-              <p className="font-bold tracking-tight text-2xl sm:text-4xl lg:text-5xl text-[#F2F4F8]/90 drop-shadow-[0_6px_28px_rgba(0,0,0,0.9)] whitespace-nowrap">
-                Project Showcase
-              </p>
-              <span className="mt-1.5 inline-flex items-center gap-1.5 font-mono text-[10px] sm:text-xs tracking-[0.16em] uppercase text-[#C8A45C]/85">
-                <MoveHorizontal size={12} />
-                Drag to spin · Hover to pause
-              </span>
-            </div>
-
-            {/* 3D Ring Cards */}
-            {PROJECTS_DATA.map((project, index) => {
-              const deg = index * ANGLE_STEP + rotationDeg;
-              const rad = (deg * Math.PI) / 180;
-              const sin = Math.sin(rad);
-              const cos = Math.cos(rad);
-              const depth = (cos + 1) / 2; // 0 = back, 1 = front
-
-              const x = metrics.rx * sin;
-              const y = metrics.ry * cos;
-              const scale = 0.62 + 0.44 * depth;
-              const opacity = 0.38 + 0.62 * Math.pow(depth, 0.85);
-              const brightness = 0.62 + 0.38 * depth;
-              const isFront = index === activeIndex;
-              const isFrontFacing = cos >= 0;
-              const zIndex = Math.round(depth * 95) + 2; // 2..97 (splits cleanly around center text at 48)
-
-              return (
-                <button
-                  key={project.id}
-                  id={`project-${project.id}`}
-                  type="button"
-                  aria-label={`Select ${project.title}`}
-                  aria-pressed={isFront}
-                  onClick={() => {
-                    if (dragDistanceRef.current > 6) return;
-                    rotateToProject(index);
-                  }}
-                  style={{
-                    width: `${metrics.cardWidth}px`,
-                    height: `${metrics.cardHeight}px`,
-                    zIndex,
-                    transform: `translate(-50%, -50%) translate3d(${x.toFixed(2)}px, ${y.toFixed(
-                      2
-                    )}px, 0px) scale(${scale.toFixed(3)}) rotateY(${deg.toFixed(2)}deg)`
-                  }}
-                  className="group absolute left-1/2 top-[48%] rounded-[18px] sm:rounded-[22px] text-left focus:outline-none"
-                >
-                  {isFrontFacing ? (
-                    /* FRONT FACE OF 3D GLASS CARD */
-                    <div
-                      style={{
-                        opacity,
-                        filter: `brightness(${brightness.toFixed(3)})`
-                      }}
-                      className={`absolute inset-0 overflow-hidden rounded-[18px] sm:rounded-[22px] border bg-[#101318] shadow-[0_24px_60px_rgba(0,0,0,0.75)] transition-[border-color,box-shadow] duration-300 ${
-                        isFront
-                          ? 'border-[#C8A45C]/75 shadow-[0_28px_75px_rgba(0,0,0,0.85),0_0_36px_rgba(200,164,92,0.22)]'
-                          : 'border-white/15 group-hover:border-[#C8A45C]/45'
-                      } ${highlightedId === project.id ? 'ring-2 ring-[#C8A45C]' : ''}`}
-                    >
-                      <img
-                        src={project.image}
-                        alt={project.title}
-                        draggable="false"
-                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#090A0C]/95 via-[#090A0C]/20 to-transparent" />
-                      {/* Subtle Specular Glass Rim */}
-                      <div className="pointer-events-none absolute inset-0 rounded-[18px] sm:rounded-[22px] ring-1 ring-inset ring-white/15" />
-
-                      <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 p-2.5 sm:p-4">
-                        <div className="min-w-0">
-                          <span className="inline-flex items-center gap-1 font-mono text-[8px] sm:text-[10px] uppercase tracking-[0.2em] text-[#E5C37A]">
-                            <Sparkles size={10} />
-                            {project.number}
-                          </span>
-                          <h3 className="truncate text-xs sm:text-base font-bold tracking-tight text-[#F2F4F8]">
-                            {project.title}
-                          </h3>
-                        </div>
-                        {isFront && (
-                          <span className="hidden sm:inline-flex shrink-0 rounded-full border border-[#C8A45C]/40 bg-black/45 px-2 py-0.5 font-mono text-[10px] text-[#E5C37A] backdrop-blur-md">
-                            Active
-                          </span>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    /* BACK FACE OF 3D GLASS CARD (Translucent Frosted Glass — Never Mirrored) */
-                    <div
-                      style={{
-                        opacity,
-                        filter: `brightness(${brightness.toFixed(3)})`,
-                        transform: 'rotateY(180deg)'
-                      }}
-                      className="absolute inset-0 overflow-hidden rounded-[18px] sm:rounded-[22px] border border-[#C8A45C]/25 bg-[rgba(14,18,26,0.78)] backdrop-blur-md flex flex-col items-center justify-center p-4 shadow-[inset_0_0_24px_rgba(200,164,92,0.08)]"
-                    >
-                      <img
-                        src={project.image}
-                        alt=""
-                        draggable="false"
-                        className="absolute inset-0 h-full w-full object-cover opacity-15 blur-[3px] scale-105"
-                      />
-                      <div className="relative z-10 flex flex-col items-center text-center">
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-[#C8A45C]/35 bg-[#C8A45C]/12 flex items-center justify-center font-mono text-xs sm:text-sm font-bold text-[#E5C37A]">
-                          {project.number}
-                        </div>
-                        <span className="mt-2 font-mono text-[9px] sm:text-[11px] uppercase tracking-[0.18em] text-[#F2F4F8]/80 truncate max-w-[220px]">
-                          {project.title}
-                        </span>
-                      </div>
-                    </div>
-                  )}
-                </button>
-              );
-            })}
+            {/* Three.js Verlet Cloth Carousel */}
+            <ClothGalleryCanvas
+              projects={PROJECTS_DATA}
+              rotationDegRef={currentAngleRef}
+              velocityRef={velocityRef}
+              highlightedId={highlightedId}
+              onSelectProject={rotateToProject}
+              onStepByWheel={handleWheel}
+              onPointerDownStage={handleStagePointerDown}
+              onHoverChange={handleHoverChange}
+            />
 
             {/* Prev / Next Navigation Buttons */}
             <button
@@ -581,7 +426,7 @@ export const ProjectsSection = ({ sectionRef }) => {
               }}
               onPointerDown={(e) => e.stopPropagation()}
               aria-label="Previous project"
-              className="absolute left-0 sm:left-2 top-[48%] z-[110] -translate-y-1/2 rounded-full border border-white/15 bg-[#0B0C0F]/80 p-2.5 sm:p-3.5 text-white shadow-xl backdrop-blur-md transition hover:border-[#C8A45C]/60 hover:text-[#E5C37A]"
+              className="absolute left-1 sm:left-3 top-1/2 z-[30] -translate-y-1/2 rounded-full border border-white/15 bg-[#0B0C0F]/80 p-2.5 sm:p-3.5 text-white shadow-xl backdrop-blur-md transition hover:border-[#C8A45C]/60 hover:text-[#E5C37A]"
             >
               <ArrowLeft size={18} />
             </button>
@@ -593,32 +438,34 @@ export const ProjectsSection = ({ sectionRef }) => {
               }}
               onPointerDown={(e) => e.stopPropagation()}
               aria-label="Next project"
-              className="absolute right-0 sm:right-2 top-[48%] z-[110] -translate-y-1/2 rounded-full border border-white/15 bg-[#0B0C0F]/80 p-2.5 sm:p-3.5 text-white shadow-xl backdrop-blur-md transition hover:border-[#C8A45C]/60 hover:text-[#E5C37A]"
+              className="absolute right-1 sm:right-3 top-1/2 z-[30] -translate-y-1/2 rounded-full border border-white/15 bg-[#0B0C0F]/80 p-2.5 sm:p-3.5 text-white shadow-xl backdrop-blur-md transition hover:border-[#C8A45C]/60 hover:text-[#E5C37A]"
             >
               <ArrowRight size={18} />
             </button>
           </div>
-        </div>
+        </motion.div>
 
         {/* ========================================================
-            ACTIVE PROJECT DETAILS BELOW THE RING
+            ACTIVE PROJECT DETAILS BELOW THE CLOTH CAROUSEL
             ======================================================== */}
         <article
-          className="mx-auto mt-8 sm:mt-10 max-w-3xl text-center"
+          className="mx-auto mt-2 sm:mt-3 max-w-3xl text-center px-2"
           aria-live="polite"
           aria-atomic="true"
         >
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-[#C8A45C]">
-            Featured Build · {activeProject.number} / 0{TOTAL_PROJECTS}
-          </p>
-          <h3 className="mt-2 text-2xl sm:text-3xl font-bold text-[#F2F4F8]">
+          <h3 className="text-2xl sm:text-4xl font-bold tracking-tight text-[#F2F4F8]">
             {activeProject.title}
           </h3>
+          <p className="mt-1.5 inline-flex items-center justify-center gap-1.5 font-mono text-xs uppercase tracking-[0.2em] text-[#C8A45C]">
+            <Sparkles size={12} />
+            Featured Build · {activeProject.number} / 0{TOTAL_PROJECTS}
+          </p>
+
           <p className="mx-auto mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-[#A7AFBA]">
             {activeProject.description}
           </p>
           <div className="mt-5 flex flex-wrap justify-center gap-2">
-            {activeProject.tags.map((tag) => (
+            {activeProject.tags.filter(Boolean).map((tag) => (
               <span
                 key={tag}
                 className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 font-mono text-xs text-[#F2F4F8]/85"
@@ -655,8 +502,8 @@ export const ProjectsSection = ({ sectionRef }) => {
           </div>
         </article>
 
-        {/* Bottom Project Selector Dots */}
-        <div className="mt-8 flex items-center justify-center gap-2" aria-label="Choose a project">
+        {/* Bottom Project Selector Tabs */}
+        <div className="mt-7 flex flex-wrap items-center justify-center gap-2" aria-label="Choose a project">
           {PROJECTS_DATA.map((project, index) => (
             <button
               key={project.id}
@@ -664,12 +511,15 @@ export const ProjectsSection = ({ sectionRef }) => {
               onClick={() => rotateToProject(index)}
               aria-label={`Go to project ${project.number}: ${project.title}`}
               aria-current={index === activeIndex ? 'true' : undefined}
-              className={`h-2 rounded-full transition-all duration-300 ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[11px] transition-all duration-300 border ${
                 index === activeIndex
-                  ? 'w-8 bg-[#C8A45C]'
-                  : 'w-2 bg-white/25 hover:bg-white/55'
+                  ? 'border-[#C8A45C] bg-[#C8A45C] text-[#0B0C0F] font-bold shadow-[0_0_20px_rgba(200,164,92,0.3)]'
+                  : 'border-white/10 bg-white/[0.03] text-[#A7AFBA] hover:border-[#C8A45C]/45 hover:text-[#F2F4F8]'
               }`}
-            />
+            >
+              <span>{project.number}</span>
+              <span className="hidden sm:inline">{project.title}</span>
+            </button>
           ))}
         </div>
       </div>

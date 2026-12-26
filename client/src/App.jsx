@@ -74,22 +74,23 @@ function App() {
   // Lenis smooth scroll
   useEffect(() => {
     const lenis = new Lenis({
-      duration: 0.8,
+      duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
 
     lenis.on('scroll', ScrollTrigger.update);
 
-    gsap.ticker.add((time) => {
+    const onRaf = (time) => {
       lenis.raf(time * 1000);
-    });
+    };
 
+    gsap.ticker.add(onRaf);
     gsap.ticker.lagSmoothing(0);
 
     return () => {
+      gsap.ticker.remove(onRaf);
       lenis.destroy();
-      gsap.ticker.remove(lenis.raf);
     };
   }, []);
 
@@ -351,48 +352,48 @@ function App() {
         };
       }
 
-      // Hero scroll animation
-      ScrollTrigger.create({
-        trigger: heroRef.current,
-        start: 'top top',
-        end: '+=130%',
-        pin: true,
-        scrub: 0.8,
-        onUpdate: (self) => {
-          const progress = self.progress;
-          if (progress > 0.7) {
-            const exitProgress = (progress - 0.7) / 0.3;
-            gsap.set('.hero-headline', {
-              x: -18 * exitProgress + 'vw',
-              opacity: 1 - exitProgress * 0.75
-            });
-            gsap.set('.hero-card', {
-              x: 10 * exitProgress + 'vw',
-              y: -6 * exitProgress + 'vh',
-              opacity: 1 - exitProgress * 0.75
-            });
-            gsap.set('.hero-cta', {
-              y: 10 * exitProgress + 'vh',
-              opacity: 1 - exitProgress * 0.8
-            });
-            gsap.set('.hero-bg', {
-              scale: 1 + 0.06 * exitProgress,
-              y: -6 * exitProgress + 'vh'
-            });
-          } else {
-            gsap.set('.hero-headline', { x: 0, opacity: 1 });
-            gsap.set('.hero-card', { x: 0, y: 0, opacity: 1 });
-            gsap.set('.hero-cta', { y: 0, opacity: 1 });
-            gsap.set('.hero-bg', { scale: 1, y: 0 });
-          }
-        },
-        onLeaveBack: () => {
-          gsap.set('.hero-headline', { x: 0, opacity: 1 });
-          gsap.set('.hero-card', { x: 0, y: 0, opacity: 1 });
-          gsap.set('.hero-cta', { y: 0, opacity: 1 });
-          gsap.set('.hero-bg', { scale: 1, y: 0 });
+      // Smooth continuous Hero parallax & fade on scroll (never sticks or pins)
+      const heroExitTl = gsap.timeline({
+        scrollTrigger: {
+          trigger: heroRef.current,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 0.6,
+          invalidateOnRefresh: true
         }
       });
+
+      heroExitTl
+        .fromTo(
+          '.hero-bg',
+          { yPercent: 0, scale: 1 },
+          { yPercent: 12, scale: 1.06, ease: 'none', immediateRender: false },
+          0
+        )
+        .fromTo(
+          '.hero-headline',
+          { y: 0, opacity: 1 },
+          { y: -48, opacity: 0.12, ease: 'none', immediateRender: false },
+          0
+        )
+        .fromTo(
+          '.hero-card',
+          { y: 0, opacity: 1 },
+          { y: -36, opacity: 0.12, ease: 'none', immediateRender: false },
+          0
+        )
+        .fromTo(
+          '.hero-cta',
+          { y: 0, opacity: 1 },
+          { y: -24, opacity: 0.15, ease: 'none', immediateRender: false },
+          0
+        )
+        .fromTo(
+          '.scroll-cue',
+          { y: 0, opacity: 1 },
+          { y: -16, opacity: 0, ease: 'none', immediateRender: false },
+          0
+        );
     }, heroRef);
 
     return () => {
@@ -515,8 +516,8 @@ function App() {
         </div>
       )}
 
-      {/* Main Content wrapper */}
-      <div className={`relative transition-all duration-1000 ease-out ${isLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[0.985]'}`}>
+      {/* Main Content wrapper (avoid CSS transform here so position:fixed & GSAP pins work reliably) */}
+      <div className={`relative transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
         {/* Grain overlay */}
         <div className="grain-overlay" />
 
