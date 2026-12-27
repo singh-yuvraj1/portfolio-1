@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 const FLOATING_TECH_ITEMS = [
@@ -239,10 +240,29 @@ const FLOATING_TECH_ITEMS = [
 ];
 
 export const HeroFloatingTechIcons = ({ isLoaded = true }) => {
+  const containerRef = useRef(null);
+  const [inView, setInView] = useState(true);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setInView(entries.some((entry) => entry.isIntersecting));
+      },
+      { rootMargin: '120px 0px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const shouldFloat = isLoaded && inView;
+
   return (
     <div
+      ref={containerRef}
       aria-label="Floating technology stack icons"
-      className="hero-floating-tech relative mt-6 h-[185px] w-full max-w-sm md:max-w-none md:mt-0 md:absolute md:right-[5vw] md:top-[44vh] md:bottom-[15vh] md:h-auto md:w-[34vw] z-20 pointer-events-auto select-none"
+      className="hero-floating-tech relative mt-6 h-[155px] sm:h-[185px] w-full max-w-sm md:max-w-none md:mt-0 md:absolute md:right-[5vw] md:top-[44vh] md:bottom-[15vh] md:h-auto md:w-[34vw] z-20 pointer-events-auto select-none"
     >
       {FLOATING_TECH_ITEMS.map((item) => (
         <motion.div
@@ -250,7 +270,7 @@ export const HeroFloatingTechIcons = ({ isLoaded = true }) => {
           style={{ left: item.pos.left, top: item.pos.top }}
           initial={{ opacity: 0, scale: 0.6 }}
           animate={
-            isLoaded
+            shouldFloat
               ? {
                   opacity: 1,
                   scale: 1,
@@ -258,6 +278,8 @@ export const HeroFloatingTechIcons = ({ isLoaded = true }) => {
                   y: item.driftY,
                   rotate: item.rotate
                 }
+              : isLoaded
+              ? { opacity: 1, scale: 1, x: 0, y: 0, rotate: 0 }
               : { opacity: 0, scale: 0.6 }
           }
           transition={{

@@ -99,18 +99,20 @@ const AUTO_ROTATE_DEG_PER_SEC = -11; // Smooth forward orbital spin (~4.7s per p
 const normalizeIndex = (index) => ((index % TOTAL_PROJECTS) + TOTAL_PROJECTS) % TOTAL_PROJECTS;
 
 export const ProjectsSection = ({ sectionRef }) => {
-  const [rotationDeg, setRotationDeg] = useState(0);
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
   const [highlightedId, setHighlightedId] = useState(null);
   const [stageWidth, setStageWidth] = useState(1240);
 
   const stageRef = useRef(null);
+  const activeIndexRef = useRef(0);
   const currentAngleRef = useRef(0);
   const targetAngleRef = useRef(null);
   const velocityRef = useRef(0);
   const rafRef = useRef(null);
   const lastFrameTimeRef = useRef(null);
   const isHoveredRef = useRef(false);
+  const isInViewRef = useRef(true);
 
   // Pointer drag tracking
   const isDraggingRef = useRef(false);
@@ -119,8 +121,15 @@ export const ProjectsSection = ({ sectionRef }) => {
   const wheelLockedRef = useRef(false);
   const wheelAccumRef = useRef(0);
 
-  // Active project nearest to the front (0 deg)
-  const activeIndex = normalizeIndex(Math.round(-rotationDeg / ANGLE_STEP));
+  // Only trigger React state update when the active project changes (avoids 60Hz re-renders)
+  const syncActiveIndexFromAngle = useCallback((deg) => {
+    const nextIdx = normalizeIndex(Math.round(-deg / ANGLE_STEP));
+    if (nextIdx !== activeIndexRef.current) {
+      activeIndexRef.current = nextIdx;
+      setActiveIndex(nextIdx);
+    }
+  }, []);
+
   const activeProject = PROJECTS_DATA[activeIndex];
 
   // Responsive container measurement for exact ring proportions
@@ -138,12 +147,18 @@ export const ProjectsSection = ({ sectionRef }) => {
     return () => observer.disconnect();
   }, []);
 
-  // Animation loop for continuous auto-rotation (paused on hover), drag inertia, and target settling
+  // Animation loop for continuous auto-rotation (paused off-screen or on hover)
   const startAnimationLoop = useCallback(() => {
-    if (rafRef.current) return;
+    if (rafRef.current || !isInViewRef.current) return;
     lastFrameTimeRef.current = performance.now();
 
     const tick = (now) => {
+      if (!isInViewRef.current) {
+        rafRef.current = null;
+        lastFrameTimeRef.current = null;
+        return;
+      }
+
       const dt = Math.min(0.05, Math.max(0.001, (now - (lastFrameTimeRef.current ?? now)) / 1000));
       lastFrameTimeRef.current = now;
 
@@ -156,17 +171,17 @@ export const ProjectsSection = ({ sectionRef }) => {
         if (Math.abs(diff) < 0.08) {
           currentAngleRef.current = targetAngleRef.current;
           targetAngleRef.current = null;
-          setRotationDeg(currentAngleRef.current);
+          syncActiveIndexFromAngle(currentAngleRef.current);
           keepRunning = !isHoveredRef.current;
         } else {
           currentAngleRef.current += diff * Math.min(1, dt * 8.5);
-          setRotationDeg(currentAngleRef.current);
+          syncActiveIndexFromAngle(currentAngleRef.current);
           keepRunning = true;
         }
       } else if (Math.abs(velocityRef.current) > 0.08) {
         currentAngleRef.current += velocityRef.current;
         velocityRef.current *= Math.pow(0.04, dt);
-        setRotationDeg(currentAngleRef.current);
+        syncActiveIndexFromAngle(currentAngleRef.current);
         keepRunning = true;
 
         if (Math.abs(velocityRef.current) <= 0.16) {
@@ -177,11 +192,11 @@ export const ProjectsSection = ({ sectionRef }) => {
         }
       } else if (!isHoveredRef.current) {
         currentAngleRef.current += AUTO_ROTATE_DEG_PER_SEC * dt;
-        setRotationDeg(currentAngleRef.current);
+        syncActiveIndexFromAngle(currentAngleRef.current);
         keepRunning = true;
       }
 
-      if (keepRunning) {
+      if (keepRunning && isInViewRef.current) {
         rafRef.current = requestAnimationFrame(tick);
       } else {
         rafRef.current = null;
@@ -190,11 +205,36 @@ export const ProjectsSection = ({ sectionRef }) => {
     };
 
     rafRef.current = requestAnimationFrame(tick);
-  }, []);
+  }, [syncActiveIndexFromAngle]);
 
   useEffect(() => {
-    startAnimationLoop();
+    const node = stageRef.current;
+    if (!node) {
+      startAnimationLoop();
+      return () => {
+        if (rafRef.current) cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      };
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        isInViewRef.current = visible;
+        if (visible) {
+          startAnimationLoop();
+        } else if (rafRef.current) {
+          cancelAnimationFrame(rafRef.current);
+          rafRef.current = null;
+          lastFrameTimeRef.current = null;
+        }
+      },
+      { rootMargin: '180px 0px' }
+    );
+    observer.observe(node);
+
     return () => {
+      observer.disconnect();
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     };
@@ -267,7 +307,7 @@ export const ProjectsSection = ({ sectionRef }) => {
       currentAngleRef.current += deltaDeg;
       velocityRef.current = velocityRef.current * 0.35 + deltaDeg * 0.65;
       targetAngleRef.current = null;
-      setRotationDeg(currentAngleRef.current);
+      syncActiveIndexFromAngle(currentAngleRef.current);
     };
 
     const handlePointerUp = () => {
@@ -289,7 +329,7 @@ export const ProjectsSection = ({ sectionRef }) => {
       window.removeEventListener('pointerup', handlePointerUp);
       window.removeEventListener('pointercancel', handlePointerUp);
     };
-  }, [stageWidth, startAnimationLoop]);
+  }, [stageWidth, startAnimationLoop, syncActiveIndexFromAngle]);
 
   const handleStagePointerDown = useCallback(
     (event) => {

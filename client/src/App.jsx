@@ -29,7 +29,7 @@ import ContactSection from './components/ContactSection';
 import AnimatedHeading from './components/ui/AnimatedHeading';
 import ElasticStretchText from './components/ui/ElasticStretchText';
 import WovenClothQuote from './components/ui/WovenClothQuote';
-import TemporalLoomIntro from './components/ui/TemporalLoomIntro';
+import PirateShipIntro from './components/ui/PirateShipIntro';
 import LiquidGlassNavbar from './components/ui/LiquidGlassNavbar';
 import AnimatedCursor from './components/ui/AnimatedCursor';
 import VoiceAIAgent from './components/ui/VoiceAIAgent';
@@ -72,8 +72,15 @@ function App() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  // Lenis smooth scroll
+  // Lenis smooth scroll (desktop fine wheel only; native hardware momentum scroll on touch/mobile)
   useEffect(() => {
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches || window.innerWidth < 768;
+    if (isCoarsePointer) {
+      const onScroll = () => ScrollTrigger.update();
+      window.addEventListener('scroll', onScroll, { passive: true });
+      return () => window.removeEventListener('scroll', onScroll);
+    }
+
     const lenis = new Lenis({
       duration: 0.9,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
@@ -207,28 +214,30 @@ function App() {
     });
   };
 
-  // Glitter effect
+  // Lightweight glitter particles (reduced count on mobile for smooth FPS)
   useEffect(() => {
     if (!glitterRef.current) return;
 
     const container = glitterRef.current;
+    const isMobile = window.innerWidth < 768;
+    const count = isMobile ? 6 : 18;
     const particles = [];
 
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < count; i++) {
       const particle = document.createElement('div');
       particle.className = 'glitter-particle';
       particle.style.left = `${Math.random() * 100}%`;
       particle.style.top = `${Math.random() * 100}%`;
-      particle.style.opacity = `${Math.random() * 0.4 + 0.15}`;
-      particle.style.transform = `scale(${Math.random() * 0.6 + 0.4})`;
+      particle.style.opacity = `${Math.random() * 0.35 + 0.15}`;
+      particle.style.transform = `scale(${Math.random() * 0.5 + 0.45})`;
       container.appendChild(particle);
       particles.push(particle);
 
       gsap.to(particle, {
-        y: `-=${Math.random() * 120 + 60}`,
-        x: `+=${(Math.random() - 0.5) * 40}`,
+        y: `-=${Math.random() * 100 + 50}`,
+        x: `+=${(Math.random() - 0.5) * 30}`,
         opacity: 0,
-        duration: Math.random() * 4 + 3,
+        duration: Math.random() * 4 + 3.5,
         repeat: -1,
         ease: 'sine.inOut',
         delay: Math.random() * 4
@@ -236,7 +245,8 @@ function App() {
     }
 
     return () => {
-      particles.forEach(p => p.remove());
+      gsap.killTweensOf(particles);
+      particles.forEach((p) => p.remove());
     };
   }, []);
 
@@ -353,13 +363,29 @@ function App() {
         };
       }
 
-      // Smooth continuous Hero parallax & fade on scroll (never sticks or pins)
+      // Global top scroll progress hairline
+      gsap.fromTo(
+        '.scroll-progress-bar',
+        { scaleX: 0 },
+        {
+          scaleX: 1,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: document.documentElement,
+            start: 'top top',
+            end: 'bottom bottom',
+            scrub: 0.25
+          }
+        }
+      );
+
+      // Smooth continuous Hero parallax & layered depth exit on scroll
       const heroExitTl = gsap.timeline({
         scrollTrigger: {
           trigger: heroRef.current,
           start: 'top top',
           end: 'bottom top',
-          scrub: 0.6,
+          scrub: 0.5,
           invalidateOnRefresh: true
         }
       });
@@ -368,37 +394,37 @@ function App() {
         .fromTo(
           '.hero-bg',
           { yPercent: 0, scale: 1 },
-          { yPercent: 12, scale: 1.06, ease: 'none', immediateRender: false },
+          { yPercent: 14, scale: 1.07, ease: 'none', immediateRender: false },
           0
         )
         .fromTo(
           '.hero-headline',
           { y: 0, opacity: 1 },
-          { y: -48, opacity: 0.12, ease: 'none', immediateRender: false },
+          { y: -62, opacity: 0.08, ease: 'none', immediateRender: false },
           0
         )
         .fromTo(
           '.hero-card',
           { y: 0, opacity: 1 },
-          { y: -36, opacity: 0.12, ease: 'none', immediateRender: false },
+          { y: -46, opacity: 0.1, ease: 'none', immediateRender: false },
           0
         )
         .fromTo(
           '.hero-cta',
           { y: 0, opacity: 1 },
-          { y: -24, opacity: 0.15, ease: 'none', immediateRender: false },
+          { y: -30, opacity: 0.12, ease: 'none', immediateRender: false },
           0
         )
         .fromTo(
           '.hero-floating-tech',
           { y: 0, opacity: 1 },
-          { y: -30, opacity: 0.12, ease: 'none', immediateRender: false },
+          { y: -76, opacity: 0.06, ease: 'none', immediateRender: false },
           0
         )
         .fromTo(
           '.scroll-cue',
           { y: 0, opacity: 1 },
-          { y: -16, opacity: 0, ease: 'none', immediateRender: false },
+          { y: -18, opacity: 0, ease: 'none', immediateRender: false },
           0
         );
     }, heroRef);
@@ -482,9 +508,9 @@ function App() {
       {/* Bespoke Luxury Animated Cursor with Spring Ring & Comet Trail */}
       <AnimatedCursor />
 
-      {/* Stage 1: Temporal Loom Three.js Intro (~7.5 seconds) */}
+      {/* Stage 1: Animated 3D Pirate Ship Intro (~7.5 seconds) */}
       {introStage === 'loom' && (
-        <TemporalLoomIntro
+        <PirateShipIntro
           durationMs={7500}
           isExiting={loomExiting}
           onReplay={handleReplayLoom}
@@ -525,6 +551,12 @@ function App() {
 
       {/* Main Content wrapper (avoid CSS transform here so position:fixed & GSAP pins work reliably) */}
       <div className={`relative transition-opacity duration-1000 ${isLoaded ? 'opacity-100' : 'opacity-0'}`}>
+        {/* Top Scroll Progress Hairline */}
+        <div
+          aria-hidden="true"
+          className="scroll-progress-bar fixed top-0 left-0 right-0 h-[2px] z-[80] origin-left scale-x-0 bg-gradient-to-r from-[#C8A45C] via-[#E5C37A] to-[#C8A45C] pointer-events-none"
+        />
+
         {/* Grain overlay */}
         <div className="grain-overlay" />
 
@@ -560,18 +592,19 @@ function App() {
               <img
                 src={heroBgImg}
                 alt="Hero background"
+                decoding="async"
                 className="w-full h-full object-cover"
               />
             </div>
             <div className="absolute inset-0 bg-gradient-to-r from-[#0B0C0F] via-[#0B0C0F]/80 to-transparent" />
             <div className="absolute inset-0 bg-gradient-to-t from-[#0B0C0F] via-transparent to-[#0B0C0F]/50" />
 
-            {/* Subtle Ambient Gold Aura & Orbital Halo */}
-            <div className="hero-aura-orb pointer-events-none absolute top-[18%] left-[10%] w-[360px] sm:w-[480px] h-[360px] sm:h-[480px] rounded-full bg-[#C8A45C]/15 blur-[130px]" />
+            {/* Lightweight GPU-Friendly Radial Gold Aura & Orbital Ring */}
+            <div className="hero-aura-orb pointer-events-none absolute top-[16%] left-[8%] w-[320px] sm:w-[460px] h-[320px] sm:h-[460px] rounded-full bg-[radial-gradient(circle_at_center,rgba(200,164,92,0.18),transparent_68%)]" />
             <div className="hero-orbital-ring pointer-events-none hidden md:block absolute -right-[140px] -top-[120px] w-[540px] h-[540px] rounded-full border border-dashed border-[#C8A45C]/15" />
           </div>
 
-          <div className="section-inner flex flex-col justify-center min-h-screen pt-24 pb-20 md:py-[6vh]">
+          <div className="section-inner flex flex-col justify-center min-h-screen pt-20 pb-14 md:py-[6vh]">
             {/* Headline */}
             <div className="hero-headline relative z-20 max-w-full md:max-w-[62vw] md:mt-[8vh]">
               <div className="hero-eyebrow inline-flex items-center gap-2 px-3 py-1 rounded-full border border-[rgba(200,164,92,0.3)] bg-[rgba(200,164,92,0.08)] backdrop-blur-md mb-4">
@@ -646,9 +679,10 @@ function App() {
             </div>
 
             {/* Scroll Cue */}
-            <div className="scroll-cue absolute right-[6vw] bottom-[8vh] flex flex-col items-center gap-2 z-20">
-              <span className="text-xs font-mono text-[#A7AFBA]">Scroll</span>
-              <ChevronDown size={20} className="text-[#C8A45C] scroll-indicator" />
+            <div className="scroll-cue absolute right-[6vw] bottom-[6vh] hidden sm:flex flex-col items-center gap-2 z-20">
+              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#A7AFBA]">Scroll</span>
+              <span className="w-[1px] h-6 bg-gradient-to-b from-[#C8A45C] to-transparent" />
+              <ChevronDown size={18} className="text-[#C8A45C] scroll-indicator" />
             </div>
           </div>
         </section>
@@ -661,14 +695,15 @@ function App() {
           <div className="px-[6vw]">
             <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
               <div className="about-image relative w-full max-w-[500px] lg:max-w-[530px] mx-auto lg:mx-0">
-                {/* Subtle Ambient Gold Glow Behind Photo */}
-                <div className="absolute -inset-2 rounded-3xl bg-gradient-to-tr from-[#C8A45C]/25 via-transparent to-[#E5C37A]/20 blur-xl opacity-75" />
+                {/* Lightweight Radial Gold Glow Behind Photo */}
+                <div className="pointer-events-none absolute -inset-6 rounded-3xl bg-[radial-gradient(circle_at_center,rgba(200,164,92,0.22),transparent_68%)]" />
 
                 <div className="relative rounded-3xl p-2.5 border border-[rgba(200,164,92,0.28)] bg-[rgba(16,19,26,0.6)] backdrop-blur-md shadow-[0_25px_80px_rgba(0,0,0,0.65)]">
-                  <div className="image-gold-tint rounded-2xl overflow-hidden w-full h-[470px] sm:h-[540px] lg:h-[600px]">
+                  <div className="image-gold-tint rounded-2xl overflow-hidden w-full h-[440px] sm:h-[540px] lg:h-[600px]">
                     <img
                       src={editYuvImg}
                       alt="About portrait"
+                      decoding="async"
                       className="w-full h-full object-cover object-[center_20%] transition-transform duration-700 ease-out"
                     />
                   </div>

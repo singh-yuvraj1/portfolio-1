@@ -6,9 +6,9 @@ import * as THREE from 'three';
  * of each project tapestry (front = crisp artwork + subtle linen weave,
  * back = warm linen cloth with faint reversed artwork bleed-through).
  */
-const createBannerTextures = (img, maxAnisotropy = 4) => {
-  const width = 1024;
-  const height = 740;
+const createBannerTextures = (img, maxAnisotropy = 4, isCompact = false) => {
+  const width = isCompact ? 512 : 1024;
+  const height = isCompact ? 370 : 740;
 
   // Front face canvas
   const frontCanvas = document.createElement('canvas');
@@ -201,6 +201,7 @@ export const ClothGalleryCanvas = ({
 
     const width = container.clientWidth || 1280;
     const height = container.clientHeight || 520;
+    const isMobileCanvas = width < 768;
 
     const scene = new THREE.Scene();
 
@@ -223,12 +224,12 @@ export const ClothGalleryCanvas = ({
     updateCameraFraming(width, height);
 
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isMobileCanvas,
       alpha: true,
       powerPreference: 'high-performance'
     });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobileCanvas ? 1.35 : 1.75));
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.06;
     container.appendChild(renderer.domElement);
@@ -255,12 +256,13 @@ export const ClothGalleryCanvas = ({
     carouselGroup.position.y = -0.02;
     scene.add(carouselGroup);
 
-    // Wider 3D Cloth Ring Carousel proportions
+    // Wider 3D Cloth Ring Carousel proportions (leaner mesh on mobile for 60fps)
     const ringRadius = 2.85;
     const bannerWidth = 2.12;
     const bannerHeight = 1.42;
-    const segX = 14;
-    const segY = 12;
+    const segX = isMobileCanvas ? 9 : 14;
+    const segY = isMobileCanvas ? 7 : 12;
+    const verletIterations = isMobileCanvas ? 2 : 3;
 
     // Sleek circular warm bronze rail (#8A6F4D)
     const ringRailGeo = new THREE.CylinderGeometry(ringRadius, ringRadius, 0.048, 128, 1, true);
@@ -321,9 +323,10 @@ export const ClothGalleryCanvas = ({
       disposables.push(geo, frontMat, backMat);
 
       const img = new Image();
+      img.decoding = 'async';
       img.crossOrigin = 'anonymous';
       img.onload = () => {
-        const { frontTex, backTex } = createBannerTextures(img, maxAnisotropy);
+        const { frontTex, backTex } = createBannerTextures(img, maxAnisotropy, isMobileCanvas);
         frontMat.map = frontTex;
         frontMat.needsUpdate = true;
         backMat.map = backTex;
@@ -529,7 +532,7 @@ export const ClothGalleryCanvas = ({
           pos[ix + 2] = pz + vz + fz * dtSq;
         }
 
-        for (let iter = 0; iter < 3; iter++) {
+        for (let iter = 0; iter < verletIterations; iter++) {
           for (let k = 0; k < constraints.length; k += 3) {
             const ia = constraints[k];
             const ib = constraints[k + 1];
@@ -576,10 +579,40 @@ export const ClothGalleryCanvas = ({
       renderer.render(scene, camera);
     };
 
-    animate();
+    // Pause WebGL + Verlet cloth simulation automatically when scrolled off-screen
+    let isCanvasInView = true;
+    const startLoop = () => {
+      if (!animFrameId && isCanvasInView) {
+        clock.getDelta();
+        animate();
+      }
+    };
+    const stopLoop = () => {
+      if (animFrameId) {
+        cancelAnimationFrame(animFrameId);
+        animFrameId = null;
+      }
+    };
+
+    const visibilityObserver = new IntersectionObserver(
+      (entries) => {
+        const visible = entries.some((entry) => entry.isIntersecting);
+        isCanvasInView = visible;
+        if (visible) {
+          startLoop();
+        } else {
+          stopLoop();
+        }
+      },
+      { rootMargin: '180px 0px' }
+    );
+    visibilityObserver.observe(container);
+
+    startLoop();
 
     return () => {
-      if (animFrameId) cancelAnimationFrame(animFrameId);
+      stopLoop();
+      visibilityObserver.disconnect();
       resizeObserver.disconnect();
       domEl.removeEventListener('pointerdown', handlePointerDown);
       domEl.removeEventListener('pointermove', handlePointerMove);

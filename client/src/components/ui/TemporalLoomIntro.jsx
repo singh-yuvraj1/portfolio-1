@@ -128,12 +128,12 @@ export const TemporalLoomIntro = ({
       camera.position.set(camCfg.camX, 0.0, camCfg.baseZ);
 
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: width >= 768,
         powerPreference: 'high-performance',
         alpha: false
       });
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.75 : 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.35 : 2));
       container.appendChild(renderer.domElement);
 
       const disposables = [];
@@ -222,10 +222,11 @@ export const TemporalLoomIntro = ({
       scene.add(loomGroup);
 
       // ========================================================
-      // 2. 560 BRAIDED MULTI-HUE SILK TIMELINE STRANDS
+      // 2. BRAIDED MULTI-HUE SILK TIMELINE STRANDS (adaptive for mobile FPS)
       // ========================================================
-      const STRAND_COUNT = 560;
-      const SEGMENTS_PER_STRAND = 84;
+      const isCompactViewport = width < 768;
+      const STRAND_COUNT = isCompactViewport ? 240 : 560;
+      const SEGMENTS_PER_STRAND = isCompactViewport ? 48 : 84;
       const totalVertices = STRAND_COUNT * SEGMENTS_PER_STRAND * 2;
 
       const positions = new Float32Array(totalVertices * 3);

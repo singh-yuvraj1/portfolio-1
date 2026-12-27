@@ -156,6 +156,21 @@ section {
   pointer-events: none;
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .hero-aura-orb,
+  .hero-orbital-ring,
+  .hero-shimmer-sweep::after {
+    animation: none !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-aura-orb {
+    animation: none;
+    opacity: 0.2;
+  }
+}
+
 /* Navigation blur effect */
 nav {
   backdrop-filter: blur(10px);
